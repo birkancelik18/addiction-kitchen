@@ -6,13 +6,13 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- DATA ----------
 // fx = [min/day, opens/day, k€/month, sleep, mood, wallet, friends]  (last four = damage to the tester)
 const ING = [
-  { id: 'juice', icon: 'sparkles', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', stage: 'action', does: 'Sounds, confetti, combos up to ×5', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
+  { id: 'juice', icon: 'sparkles', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', stage: 'action', does: 'A score, sounds, confetti, combos', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
     fact: 'Big reactions to tiny wins = fake achievement.', antidote: 'Mute it. Try greyscale.' },
-  { id: 'bite', icon: 'clock', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels: 40 → 8 taps, +10 coins each', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
+  { id: 'bite', icon: 'clock', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels of 6 taps with a bar, +10 coins each', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
     fact: 'Tiny tasks → a reward every few seconds.', antidote: 'Pick your number of rounds first.' },
-  { id: 'mystery', icon: 'gift', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A random chest after every level', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
+  { id: 'mystery', icon: 'gift', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A random chest every few taps', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
     fact: 'Unpredictable rewards spike dopamine the most.', antidote: 'Would you buy it if you saw inside?' },
-  { id: 'nearmiss', icon: 'target', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', stage: 'reward', does: 'A spin after every level that almost wins', power: 12, fx: [8, 2, 3, 3, 8, 6, 0],
+  { id: 'nearmiss', icon: 'target', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', stage: 'reward', does: 'A spin every few taps that almost wins', power: 12, fx: [8, 2, 3, 3, 8, 6, 0],
     fact: 'Almost winning feels like winning → try again.', antidote: 'Almost = lost. Odds never change.' },
   { id: 'streak', icon: 'fire', name: 'Daily Streak', term: 'Playing by appointment', cat: 'time', stage: 'invest', does: 'A streak you must not break', power: 11, fx: [6, 4, 0, 9, 5, 0, 3],
     fact: 'Fear of losing beats the joy of winning.', antidote: 'Break a streak on purpose.' },
@@ -20,9 +20,9 @@ const ING = [
     fact: 'The app decides when you come back.', antidote: 'Only humans may notify you.' },
   { id: 'social', icon: 'users', name: 'Last Seen', term: 'Social pressure (FOMO)', cat: 'social', stage: 'trigger', does: 'Rivals + "last seen" in the game', power: 12, fx: [10, 5, 1, 5, 12, 2, 9],
     fact: 'Friends online, you falling behind = FOMO.', antidote: 'Hide your "last seen".' },
-  { id: 'endless', icon: 'infinity', name: 'Bottomless Bowl', term: 'No stopping cues', cat: 'time', stage: 'action', does: 'Next level starts by itself', power: 14, fx: [20, 1, 0, 15, 6, 0, 9],
+  { id: 'endless', icon: 'infinity', name: 'Bottomless Bowl', term: 'No stopping cues', cat: 'time', stage: 'action', does: 'The game never ends; rounds start by themselves', power: 14, fx: [20, 1, 0, 15, 6, 0, 9],
     fact: 'No stopping cue → no moment to stop.', antidote: 'Set your own timer.' },
-  { id: 'energy', icon: 'zap', name: 'Pay to Skip', term: 'Energy & gems', cat: 'money', stage: 'invest', does: '3 levels, then wait or pay €0.99', power: 9, fx: [6, 4, 9, 3, 6, 18, 0],
+  { id: 'energy', icon: 'zap', name: 'Pay to Skip', term: 'Energy & gems', cat: 'money', stage: 'invest', does: '3 rounds, then wait or pay €0.99', power: 9, fx: [6, 4, 9, 3, 6, 18, 0],
     fact: 'Create frustration, then sell the cure.', antidote: '€0.99/day = €361/year.' },
 ];
 // Nir Eyal's Hook model: a habit forms when all four stages form a loop. One ingredient per stage.
@@ -89,8 +89,8 @@ const moodOf = (health) => MOODS.find(([t]) => health > t)[1];
 
 // ---------- STATE ----------
 const S = { persona: null, added: new Set(), badges: new Set(), sim: null };
-const G = { coins: 0, gems: 0, level: 1, prog: 0, energy: 3, busy: false, taste: false, timeUp: false, warned: false,
-  stats: { taps: 0, levels: 0, boxes: 0, near: 0, spent: 0, extra: 0, notifTaps: 0, overSec: 0, crownSec: 0 } };
+const G = { total: 0, coins: 0, gems: 0, level: 1, prog: 0, energy: 3, busy: false, taste: false, timeUp: false, warned: false,
+  stats: { taps: 0, levels: 0, boxes: 0, near: 0, spent: 0, extra: 0, notifTaps: 0, overSec: 0, crownSec: 0, replays: 0 } };
 const has = (id) => S.added.has(id);
 
 function show(id) {
@@ -280,7 +280,11 @@ function bigConfetti() {
 function say(t) { const b = $('#boss-say'); b.textContent = t; restart(b, 'pop'); }
 
 // ---------- THE GAME (inside the phone) ----------
-const target = () => (has('bite') ? 8 : 40);
+// The plain game is just a button that ends after GAME_LEN taps: no score, no levels, no bar.
+// Every extra (levels, counter, goal, endless play) comes from an ingredient.
+const GAME_LEN = 30;
+const target = () => (has('bite') ? 6 : 10); // taps per round (rounds are only visible as levels with Snack Size)
+const hasCounter = () => has('juice') || has('bite') || has('mystery') || has('nearmiss') || has('energy');
 const COIN_GOAL = 100;
 function unlockCrown() {
   G.crown = true;
@@ -295,13 +299,16 @@ function renderGame() {
   phone.style.setProperty('--heat', S.added.size / STAGES.length);
   $('#screen-in').classList.toggle('juicy', has('juice'));
   $('#g-coins').innerHTML = `${icon('coins')} ${G.coins}/${COIN_GOAL} ${icon('crown')}`;
-  if (G.coins >= COIN_GOAL && !G.crown) unlockCrown();
+  $('#g-coins').classList.toggle('hidden', !hasCounter());
+  $('#phone .hud').classList.toggle('hidden', !hasCounter());
+  if (hasCounter() && G.coins >= COIN_GOAL && !G.crown) unlockCrown();
   $('#bubble').innerHTML = G.crown ? icon('crown') : has('juice') ? '' : 'tap';
   $('#g-gems').innerHTML = `${icon('gem')} ${G.gems}`;
   $('#g-gems').classList.toggle('hidden', !has('mystery') && !has('nearmiss') && !has('energy'));
   $('#g-energy').innerHTML = has('energy') ? icon('zap').repeat(G.energy) + icon('zap', 'dim').repeat(3 - G.energy) : '';
   $('#g-streak').classList.toggle('hidden', !has('streak'));
   $('#g-social').classList.toggle('hidden', !has('social'));
+  $('#g-levelrow').classList.toggle('hidden', !has('bite'));
   $('#g-level').textContent = 'Level ' + G.level;
   $('#g-prog').style.width = (100 * G.prog / target()) + '%';
 }
@@ -314,7 +321,7 @@ function tap(e) {
   G.combo = now - (G.lastTap || 0) < 450 ? (G.combo || 0) + 1 : 0;
   G.lastTap = now;
   const mult = has('juice') ? Math.min(1 + Math.floor(G.combo / 8), 5) : 1;
-  G.coins += mult; G.prog++; G.stats.taps++;
+  G.coins += mult; G.prog++; G.total++; G.stats.taps++;
   if (has('juice')) {
     beep(300 + 500 * G.prog / target(), 0.07);
     restart($('#bubble'), 'squish');
@@ -331,7 +338,7 @@ function levelDone() {
   G.busy = true; G.level++; G.prog = 0; G.stats.levels++;
   if (G.timeUp) G.stats.extra++;
   if (has('energy')) G.energy = Math.max(0, G.energy - 1);
-  if (has('juice')) { burst(30); shake(); fanfare(); }
+  if (has('juice') && has('bite')) { burst(30); shake(); fanfare(); }
   if (has('bite')) G.coins += 10;
   const next = () => { G.busy = false; closeModal(); renderGame(); if (G.taste && G.timeUp) timeUpModal(); };
   if (has('mystery') || has('nearmiss')) chest(() => afterLevel(next));
@@ -339,17 +346,30 @@ function levelDone() {
 }
 
 function afterLevel(next) {
-  if (has('endless')) {
+  const over = G.total >= GAME_LEN;
+  if (over && !has('endless')) return theEnd();
+  if (over) G.total = 0; // Bottomless Bowl: the game never ends, a new round just starts
+  if (has('endless') && (over || has('bite'))) {
     let n = 3;
     let t;
-    modal(`<h3>Level ${G.level} in…</h3><div class="big-n" id="cd">${n}</div>`,
+    modal(`<h3>${has('bite') ? `Level ${G.level}` : 'Next round'} in…</h3><div class="big-n" id="cd">${n}</div>`,
       [{ label: 'stop playing', cls: 'tiny', fn: () => { clearInterval(t); if (G.taste) { G.busy = false; finish(); } else next(); } }]);
     t = setInterval(() => { n--; if (n <= 0 || !$('#cd')) { clearInterval(t); next(); } else $('#cd').textContent = n; }, 600);
+  } else if (!has('bite')) {
+    next(); // no levels: nothing marks the round
   } else {
-    const bonus = has('bite') ? `<p>+10 ${icon('coins')}</p>` : '';
+    const bonus = `<p>+10 ${icon('coins')}</p>`;
     if (has('juice')) modal(`<h3>${icon('star')} LEVEL UP! ${icon('star')}</h3>${bonus}`, [{ label: 'Next level', fn: next }]);
     else modal(`<p>Level ${G.level - 1} complete.</p>${bonus}`, [{ label: 'Continue', cls: 'plain', fn: next }]);
   }
+}
+
+// The natural stopping cue of a plain game: it ends.
+function theEnd() {
+  const again = () => { Object.assign(G, { level: 1, prog: 0, total: 0, busy: false }); G.stats.replays++; closeModal(); renderGame(); if (G.taste && G.timeUp) timeUpModal(); };
+  modal('<p>The end.</p>', G.taste
+    ? [{ label: 'Done', cls: 'plain', fn: () => { G.busy = false; finish(); } }, { label: 'Play again', cls: 'plain', fn: again }]
+    : [{ label: 'Play again', cls: 'plain', fn: again }]);
 }
 
 const SYMS = ['apple', 'star', 'heart', 'bell', 'gem'];
@@ -476,7 +496,7 @@ const TASTE_SEC = 60;
 function startTaste() {
   say(S.added.size ? 'Taste time!' : 'An EMPTY pot?!');
   if (S.added.size <= 2) S.badges.add('clean');
-  Object.assign(G, { coins: 0, gems: 0, level: 1, prog: 0, energy: 3, busy: false, taste: true, timeUp: false, warned: false, crown: false, combo: 0 });
+  Object.assign(G, { total: 0, coins: 0, gems: 0, level: 1, prog: 0, energy: 3, busy: false, taste: true, timeUp: false, warned: false, crown: false, combo: 0 });
   for (const k in G.stats) G.stats[k] = 0;
   closeModal();
   $('#taste-stage').appendChild($('#phone'));
@@ -484,8 +504,8 @@ function startTaste() {
   $('#taste-ings').innerHTML = ING.map((i) => `<span class="chip ${has(i.id) ? '' : 'off'}">${icon(i.icon)} ${i.name}</span>`).join('');
   renderGame();
   show('taste');
-  modal(`<h3>Your turn!</h3><p>Play the game <b>you</b> cooked.<br>Collect ${COIN_GOAL} ${icon('coins')} to unlock the Golden Bubble ${icon('crown')}<br>60 seconds · stop anytime.</p>`,
-    [{ label: 'Play ▶', fn: () => { closeModal(); tStart = Date.now(); tTimer = setInterval(tick, 100); } }]);
+  modal(`<h3>Your turn!</h3><p>Play the game <b>you</b> cooked.${hasCounter() ? `<br>Collect ${COIN_GOAL} ${icon('coins')} to unlock the Golden Bubble ${icon('crown')}` : ''}<br>60 seconds · stop anytime.</p>`,
+    [{ label: 'Play', fn: () => { closeModal(); tStart = Date.now(); tTimer = setInterval(tick, 100); } }]);
 }
 
 function tick() {
@@ -517,7 +537,7 @@ function timeUpModal() {
   const pushy = hooks.length > 0 || has('endless');
   modal(`<h3>${icon('clock')} Time's up!</h3>${hooks.map((h) => `<p>${h}</p>`).join('')}`,
     pushy
-      ? [{ label: 'ONE more level ▶', cls: 'glow', fn: closeModal }, { label: 'I\'m done', cls: 'tiny', fn: finish }]
+      ? [{ label: 'ONE more round', cls: 'glow', fn: closeModal }, { label: 'I\'m done', cls: 'tiny', fn: finish }]
       : [{ label: 'I\'m done', cls: 'mint', fn: finish }, { label: 'One more', cls: 'ghost', fn: closeModal }]);
 }
 
@@ -571,7 +591,7 @@ function renderLabel() {
       <span class="chef">${chef}</span>
       <h2 class="got-title">${hooked ? 'It worked on <u>you</u> too' : added.length ? 'You walked away' : 'Nothing to hook you'}</h2>
       <div class="stats">
-        ${(hooked ? got : [['pointer', st.taps, 'taps'], ['star', st.levels, 'levels'], ['crown', st.crownSec ? st.crownSec + 's' : '–', 'to Golden Bubble']]).map(([e, n, l]) => `<div class="stat"><span>${icon(e)}</span><b>${n}</b><small>${l}</small></div>`).join('')}
+        ${(hooked ? got : [['pointer', st.taps, 'taps'], ['refresh', st.replays, 'times you played again'], ...(hasCounter() ? [['crown', st.crownSec ? st.crownSec + 's' : '–', 'to Golden Bubble']] : [])]).map(([e, n, l]) => `<div class="stat"><span>${icon(e)}</span><b>${n}</b><small>${l}</small></div>`).join('')}
       </div>
       <h3>Badges</h3>
       <div class="badge-row">${allBadges.map((b) => `<span class="bdg ${S.badges.has(b.id) ? '' : 'locked'}" title="${b.name}">${icon(b.icon)}<small>${b.name}</small></span>`).join('')}</div>
