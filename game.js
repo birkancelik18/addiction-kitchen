@@ -10,9 +10,9 @@ const ING = [
     fact: 'Big reactions to tiny wins = fake achievement.', antidote: 'Mute it. Try greyscale.' },
   { id: 'bite', icon: 'clock', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels of 6 taps with a progress bar', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
     fact: 'Tiny tasks → a reward every few seconds.', antidote: 'Pick your number of rounds first.' },
-  { id: 'mystery', icon: 'gift', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A mystery chest every 10 taps', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
+  { id: 'mystery', icon: 'gift', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A mystery chest, at random moments', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
     fact: 'Unpredictable rewards spike dopamine the most.', antidote: 'Would you buy it if you saw inside?' },
-  { id: 'nearmiss', icon: 'target', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', stage: 'reward', does: 'A spin every 10 taps that almost wins', power: 12, fx: [8, 2, 3, 3, 8, 6, 0],
+  { id: 'nearmiss', icon: 'target', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', stage: 'reward', does: 'A spin at random moments that almost wins', power: 12, fx: [8, 2, 3, 3, 8, 6, 0],
     fact: 'Almost winning feels like winning → try again.', antidote: 'Almost = lost. Odds never change.' },
   { id: 'streak', icon: 'fire', name: 'Daily Streak', term: 'Playing by appointment', cat: 'time', stage: 'invest', does: 'A streak you must not break', power: 11, fx: [6, 4, 0, 9, 5, 0, 3],
     fact: 'Fear of losing beats the joy of winning.', antidote: 'Break a streak on purpose.' },
@@ -72,7 +72,7 @@ const BOSS_NO = ['Taking it OUT?!', 'Flat is dead.', 'Designer or doctor?'];
 
 // ---------- STATE ----------
 const S = { persona: null, added: new Set(), badges: new Set(), sim: null };
-const G = { total: 0, coins: 0, level: 1, prog: 0, energy: 3, busy: false, taste: false, timeUp: false, warned: false,
+const G = { untilReward: 1 + Math.floor(Math.random() * 3), total: 0, coins: 0, level: 1, prog: 0, energy: 3, busy: false, taste: false, timeUp: false, warned: false,
   stats: { taps: 0, levels: 0, boxes: 0, near: 0, spent: 0, extra: 0, notifTaps: 0, overSec: 0, replays: 0 } };
 const has = (id) => S.added.has(id);
 
@@ -384,7 +384,9 @@ function levelDone() {
   if (has('energy')) G.energy = Math.max(0, G.energy - 1);
   if (has('juice') && has('bite')) { burst(30); shake(); fanfare(); }
   const next = () => { G.busy = false; closeModal(); renderGame(); if (G.taste && G.timeUp) timeUpModal(); };
-  if (has('mystery') || has('nearmiss')) chest(() => afterLevel(next));
+  // Variable-ratio schedule: the next chest/spin comes after a random 1-4 rounds, never on a fixed beat.
+  const rewardNow = (has('mystery') || has('nearmiss')) && --G.untilReward <= 0;
+  if (rewardNow) { G.untilReward = 1 + Math.floor(Math.random() * 4); chest(() => afterLevel(next)); }
   else afterLevel(next);
 }
 
@@ -544,7 +546,7 @@ const TASTE_SEC = 60;
 function startTaste() {
   say(S.added.size ? 'Taste time!' : 'An EMPTY pot?!');
   if (S.added.size <= 2) S.badges.add('clean');
-  Object.assign(G, { total: 0, coins: 0, level: 1, prog: 0, energy: 3, busy: false, taste: true, timeUp: false, warned: false });
+  Object.assign(G, { untilReward: 1 + Math.floor(Math.random() * 3), total: 0, coins: 0, level: 1, prog: 0, energy: 3, busy: false, taste: true, timeUp: false, warned: false });
   for (const k in G.stats) G.stats[k] = 0;
   closeModal();
   $('#taste-stage').appendChild($('#phone'));

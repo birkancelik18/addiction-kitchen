@@ -67,7 +67,7 @@
     counter: shown('#g-coins'), energy: shown('#g-energy') && $('#g-energy').innerHTML !== '', streak: shown('#g-streak'),
     rivals: shown('#g-social'), levels: shown('#g-levelrow'), juicy: $('#screen-in').classList.contains('juicy'),
   });
-  const resetGame = () => { closeModal(); Object.assign(G, { total: 0, coins: 0, level: 1, prog: 0, energy: 3, busy: false }); renderGame(); };
+  const resetGame = (untilReward = 1) => { closeModal(); Object.assign(G, { untilReward, total: 0, coins: 0, level: 1, prog: 0, energy: 3, busy: false }); renderGame(); };
   const after = (taps) => { resetGame(); for (let t = 0; t < taps; t++) $('#bubble').click(); const m = $('#g-modal'); return m.classList.contains('hidden') ? 'none' : m.innerText.split('\n')[0].trim(); };
   const ONE_THING = {
     juice: ['juicy'], bite: ['levels'], endless: [], mystery: ['counter'], nearmiss: ['counter'],
@@ -87,6 +87,17 @@
     if (id !== 'bite') assert(at10 === want10, `${id} alone at 10 taps shows "${at10}", expected "${want10}"`);
     if (!['bite', 'mystery', 'nearmiss'].includes(id)) assert(at30 === (id === 'endless' ? 'Next round in…' : 'The end.'), `${id} alone at 30 taps shows "${at30}"`);
     if (id === 'bite') assert(after(6) === 'Level 1 complete.', `bite alone at 6 taps shows "${after(6)}"`);
+    if (id === 'mystery' || id === 'nearmiss') { // rewards come at random moments, not every round
+      resetGame(1 + Math.floor(Math.random() * 3));
+      let rounds = 0, rewards = 0;
+      for (let t = 0; t < 2000; t++) {
+        const m = $('#g-modal');
+        if (!m.classList.contains('hidden')) { if (/chest|spin/i.test(m.innerText)) rewards++; (m.querySelector('button.tiny') || m.querySelector('button'))?.click(); continue; }
+        const before = G.level; $('#bubble').click(); if (G.level > before) rounds++;
+      }
+      const rate = rewards / Math.max(1, rounds);
+      assert(rounds > 50 && rate > 0.25 && rate < 0.6, `${id}: reward in ${rewards} of ${rounds} rounds (should be random, roughly 1 in 2.5)`);
+    }
     checks++;
   }
   resetGame();
