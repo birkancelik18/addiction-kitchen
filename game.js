@@ -69,8 +69,6 @@ const BADGES = [
 ];
 const BOSS_YES = ['Now we\'re cooking!', 'Retention UP!', 'Investors love it!', 'More! MORE!', 'Chart-topper vibes!'];
 const BOSS_NO = ['Taking it OUT?!', 'Flat is dead.', 'Designer or doctor?'];
-const MOODS = [[85, 'happy'], [65, 'ok'], [45, 'neutral'], [25, 'sad'], [10, 'tired'], [-1, 'gone']];
-const moodOf = (health) => MOODS.find(([t]) => health > t)[1];
 
 // ---------- STATE ----------
 const S = { persona: null, added: new Set(), badges: new Set(), sim: null };
