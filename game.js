@@ -137,7 +137,6 @@ function setupKitchen() {
   say(`Get ${p.name} to an E! One trick per stage.`);
   refresh(false);
   renderGame();
-  requestAnimationFrame(puppetFrame);
 }
 
 // One drag at a time. The pointer is captured by the pressed card, so moves and the release always
@@ -192,7 +191,7 @@ function toggle(id) {
     if (old) S.added.delete(old.id);
     S.added.add(id);
     say(old ? `Swapped ${old.name} for ${i.name}` : pick(BOSS_YES));
-    restart($('#puppet'), 'pop');
+    restart($('#brain'), 'pop');
     restart($('#pot'), 'splash');
     potBubbles();
     showFact(i);
@@ -215,10 +214,11 @@ function refresh(hurt, before) {
     return `<button class="slot st-${st.id} ${i ? 'filled' : ''}" ${i ? `data-id="${i.id}" title="Take ${i.name} out"` : 'disabled'} style="--d:${n * 0.3}s"><span>${icon(i ? i.icon : st.icon)}</span><small>${st.name}</small></button>`;
   }).join(`<b class="arrow">${icon('arrow-right')}</b>`) + `<b class="arrow back">${icon('refresh')}</b>`;
   $('#pot').classList.toggle('closed', S.sim.loop);
-  const p = PERSONAS[S.persona], strings = STAGES.filter((st) => ING.some((i) => i.stage === st.id && has(i.id))).length;
-  $('#puppet').setAttribute('aria-label', `${p.name} on ${strings} of 4 strings${S.sim.loop ? ', lifted off the ground' : ''}, ${fmtTime(kpi.min)} a day in your game`);
+  const r = rotOf(kpi.min);
+  $('#brain').innerHTML = brainSvg(r);
+  $('#brain').setAttribute('aria-label', `${PERSONAS[S.persona].name}'s brain: ${Math.round(r * 100)}% rotten, ${fmtTime(kpi.min)} a day in your game`);
   const prev = $('#hook-score').dataset.g, [g, , , word] = gradeOf(kpi.min);
-  $('#hook-score').innerHTML = hookScoreHtml(kpi.min) + `<div class="gword"><b>${word}</b><small>${fmtTime(kpi.min)} a day${S.sim.loop ? ' · loop ×' + LOOP_BONUS : ''} · boss wants <b>E</b></small></div>`;
+  $('#hook-score').innerHTML = hookScoreHtml(kpi.min, true) + `<div class="gword"><b>${word}</b><small>${fmtTime(kpi.min)} a day${S.sim.loop ? ' · loop ×' + LOOP_BONUS : ''} · boss wants <b>E</b></small></div>`;
   $('#serve').classList.toggle('glow', g === 'E');
   $('#hook-score').dataset.g = g;
   if (prev && prev !== g) restart($('#hook-score'), 'pop');
@@ -268,49 +268,69 @@ function bigConfetti() {
 }
 function say(t) { const b = $('#boss-say'); b.textContent = t; restart(b, 'pop'); }
 
-// ---------- THE PUPPET (right panel) ----------
-// The tester is a puppet; the boss holds the control bar. Each filled stage ties one string:
-// Trigger -> head, Action -> hand, Reward -> heart, Investment -> feet. Thicker string = works better on this tester.
-// Open loop: strings hang slack and the puppet still stands. Closed loop: strings go taut,
-// the puppet is lifted off the ground and only moves when the boss's hand moves.
-const STRINGS = { trigger: { bar: 74, at: [20, 1] }, action: { bar: 42, at: [9, 10] }, reward: { bar: 100, at: [20, 32] }, invest: { bar: 122, at: [23, 66] } };
-const STAGE_COLOR = { trigger: '#3a7bff', action: '#2eaa6a', reward: '#7b3fe4', invest: '#e6a100' };
-const GROUND = 236, BAR_Y = 44;
-const pup = { lift: 0 };
-function puppetFrame(t) {
-  requestAnimationFrame(puppetFrame);
-  const el = $('#puppet');
-  if (!el || !el.getClientRects().length || !S.sim) return;
-  const { kpi, health, loop } = S.sim, p = PERSONAS[S.persona];
-  const goal = loop ? 45 + Math.min(1, Math.max(0, (kpi.min - 150) / 200)) * 30 : 0; // only a closed loop lifts the puppet
-  pup.lift += (goal - pup.lift) * 0.08;
-  const sway = loop ? Math.sin(t / 450) * 12 : 0;
-  const px = 60 + sway * 0.8, py = GROUND - 70 - pup.lift;
-  const armUp = ING.some((i) => i.stage === 'action' && has(i.id));
-  let strings = '';
-  for (const st of STAGES) {
-    const i = ING.find((x) => x.stage === st.id && has(x.id));
-    if (!i) continue;
-    const s = STRINGS[st.id], m = p.sens[i.id] || 1;
-    const x1 = s.bar + sway, y1 = BAR_Y + 4, x2 = px + s.at[0], y2 = py + s.at[1];
-    const sag = loop ? 0 : 45; // slack until the loop closes
-    strings += `<path d="M${x1} ${y1} Q${(x1 + x2) / 2 + sag * 0.6} ${(y1 + y2) / 2 + sag} ${x2} ${y2}" stroke="${STAGE_COLOR[st.id]}" stroke-width="${(1 + m * 1.6).toFixed(1)}" fill="none" stroke-linecap="square"/>`;
+// ---------- THE ROTTING BRAIN (right panel) ----------
+// One pixel brain. Rot (0..1) follows the minutes per day your game takes from this tester:
+// the pink fades, rot spreads from a few spots, holes eat through, it drips, and at the end flies circle it.
+const BRAIN = [
+  '.......#########........',
+  '....###############.....',
+  '...#################....',
+  '..###################...',
+  '.#####################..',
+  '.######################.',
+  '########################',
+  '########################',
+  '########################',
+  '.######################.',
+  '.#####################..',
+  '..###################...',
+  '....##########.####.....',
+  '......######...##.......',
+  '...............##.......',
+  '...............##.......',
+];
+const FOLDS = [
+  '........................',
+  '........................',
+  '.......#......#.........',
+  '....##..#....#..##......',
+  '...#.....##.#.....#..#..',
+  '..#...#....#...#...##...',
+  '.#...#.#.......#.#....#.',
+  '....#...##..##..#..#....',
+  '..##......#....#....#...',
+  '.....##....##.....##....',
+  '...#...#.....#..#....#..',
+  '.....#..##....#...#.....',
+  '........................',
+  '........................',
+  '........................',
+  '........................',
+];
+const hash = (x, y) => ((x * 73856093) ^ (y * 19349663)) % 997 / 997;
+const near = (x, y, seeds) => Math.min(...seeds.map(([sx, sy]) => Math.hypot(x - sx, y - sy))) + hash(x, y) * 2.5;
+const mix = (a, b, t) => '#' + [0, 2, 4].map((i) => Math.round(parseInt(a.substr(i + 1, 2), 16) * (1 - t) + parseInt(b.substr(i + 1, 2), 16) * t).toString(16).padStart(2, '0')).join('');
+const rotOf = (min) => Math.min(1, Math.max(0, (min - 24) / 300));
+
+function brainSvg(r, cls = '') {
+  const filled = (x, y) => (BRAIN[y] || '')[x] === '#';
+  const base = mix('#ff9fb4', '#a39c74', r), fold = mix('#e2688a', '#6e6a40', r), edge = mix('#8c3550', '#3b3820', r);
+  let px = '';
+  BRAIN.forEach((row, y) => [...row].forEach((c, x) => {
+    if (c !== '#') return;
+    const stem = y >= 13;
+    if (!stem && r > 0.65 && near(x, y, [[3, 7], [20, 5], [12, 10]]) < (r - 0.65) * 9) return; // eaten through
+    const isEdge = !filled(x - 1, y) || !filled(x + 1, y) || !filled(x, y - 1) || !filled(x, y + 1);
+    let col = isEdge ? edge : FOLDS[y][x] === '#' ? fold : base;
+    if (!stem && !isEdge && near(x, y, [[6, 5], [17, 8], [11, 11]]) < r * 9.5) col = hash(y, x) > 0.5 ? mix('#6f8f2e', '#4a5a1c', r) : mix('#7a5a34', '#4a3420', r);
+    px += `<rect x="${x}" y="${y}" width="1" height="1" fill="${col}"/>`;
+  }));
+  if (r > 0.4) for (const x of [6, 10, 17]) { // drips
+    const len = Math.floor((r - 0.4) * 9 * (0.6 + hash(x, 3)));
+    for (let y = 0; y < len; y++) px += `<rect x="${x}" y="${(x === 17 ? 16 : 13) + y}" width="1" height="1" fill="${mix('#6f8f2e', '#4a5a1c', r)}" opacity="${1 - y / (len + 1)}"/>`;
   }
-  const r = (x, y, w, h, c = 'var(--ink)') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
-  el.innerHTML = `
-    ${r(0, GROUND + 4, 160, 3, 'var(--line)')}
-    <ellipse cx="${px + 20}" cy="${GROUND + 5}" rx="${Math.max(4, 18 - pup.lift / 5)}" ry="3" fill="rgba(0,0,0,.15)"/>
-    <g transform="translate(${68 + sway} 0)" fill="var(--ink)">${facePath('boss', 'smug')}</g>
-    ${r(66 + sway, 22, 28, 22)}${r(60 + sway, 26, 6, 16)}${r(94 + sway, 26, 6, 16)}
-    ${r(81 + sway, 30, 4, 22, '#8a5a3c')}${r(36 + sway, BAR_Y, 92, 5, '#8a5a3c')}
-    ${r(58 + sway, BAR_Y - 2, 8, 8, 'var(--ink)')}${r(94 + sway, BAR_Y - 2, 8, 8, 'var(--ink)')}
-    ${strings}
-    <g transform="translate(${px} ${py})">
-      <g transform="translate(8 0)" fill="var(--ink)">${facePath(S.persona, moodOf(health))}</g>
-      ${r(13, 24, 14, 20)}
-      ${armUp ? r(7, 10, 4, 16) : r(7, 26, 4, 16)}${r(29, 26, 4, 16)}
-      ${r(14, 44, 5, 22)}${r(21, 44, 5, 22)}
-    </g>`;
+  const flies = r > 0.75 ? [0, 1, 2].map((n) => `<g class="fly" style="animation-delay:${-n * 0.9}s"><rect x="${4 + n * 7}" y="${-2 + n}" width="1" height="1" fill="#2b2118"/></g>`).join('') : '';
+  return `<svg class="brain ${cls}" viewBox="-2 -4 28 28" shape-rendering="crispEdges" aria-hidden="true">${px}${flies}</svg>`;
 }
 
 // ---------- THE GAME (inside the phone) ----------
@@ -342,6 +362,7 @@ function renderGame() {
   $('#g-energy').innerHTML = has('energy') ? icon('zap').repeat(G.energy) + icon('zap', 'dim').repeat(3 - G.energy) : '';
   $('#g-streak').classList.toggle('hidden', !has('streak'));
   $('#g-social').classList.toggle('hidden', !has('social'));
+  if (has('social') && !$('#g-social').textContent) socialLine();
   $('#g-levelrow').classList.toggle('hidden', !has('bite'));
   $('#g-level').textContent = 'Level ' + G.level;
   $('#g-prog').style.width = (100 * G.prog / target()) + '%';
@@ -450,11 +471,12 @@ function outOfEnergy() {
 
 // Background loops: energy refill, social ticker, notifications
 setInterval(() => { if (has('energy') && G.energy < 3) { G.energy++; renderGame(); } }, 12000);
-setInterval(() => {
+setInterval(socialLine, 3500);
+function socialLine() {
   if (!$('#g-social') || !has('social')) return;
-  const lines = ['Luca: last seen 1m ago', `Sara passed you! (Lv ${G.level + 1})`, '3 friends playing now', 'Sara is online', `Luca: "beat lv ${G.level + 2}, I dare you"`];
+  const lines = ['Luca: last seen 1m ago', 'Sara passed your score!', '3 friends playing now', 'Sara is online', 'Luca: "bet you can\'t beat me"'];
   $('#g-social').innerHTML = `<span>${icon('users')} ${pick(lines)}</span>`;
-}, 3500);
+}
 setInterval(() => { if (has('notif')) notify(); }, 9000);
 
 function notify() {
@@ -566,7 +588,7 @@ function toastMsg(txt) {
 function timeUpModal() {
   const hooks = [];
   if (has('streak')) hooks.push(`${icon('fire')} Keep your streak!`);
-  if (has('social')) hooks.push(`${icon('trophy')} Sara is 1 level ahead…`);
+  if (has('social')) hooks.push(`${icon('trophy')} Sara is just ahead of you…`);
   if (has('mystery') || has('nearmiss')) hooks.push(`${icon('gem')} Next spin = jackpot?`);
   const pushy = hooks.length > 0 || has('endless');
   modal(`<h3>${icon('clock')} Time's up!</h3>${hooks.map((h) => `<p>${h}</p>`).join('')}`,
@@ -620,7 +642,7 @@ function renderLabel() {
       <div class="duel">
         <div class="side"><div class="big">${face('boss', 'smug')}</div><b class="rev">€${Math.round(kpi.rev / 1000)}k</b><small>Boss's profit</small></div>
         <div class="vs">VS</div>
-        <div class="side"><div class="big">${face(S.persona, moodOf(health))}</div><b class="rev">${icon('phone')} ${fmtTime(kpi.min)}</b><small>${p.name}'s day, gone</small></div>
+        <div class="side"><div class="big">${brainSvg(rotOf(kpi.min), 'small')}</div><b class="rev">${icon('phone')} ${fmtTime(kpi.min)}</b><small>a day in ${p.name}'s life</small></div>
       </div>
       <span class="chef">${chef}</span>
       <h2 class="got-title">${hooked ? 'It worked on <u>you</u> too' : added.length ? 'You walked away' : 'Nothing to hook you'}</h2>
