@@ -10,3 +10,5 @@ Then you play the game you cooked and see whether it hooks you too.
 **Edit content and balance:** `ING`, `STAGES`, `GRADES`, `LOOP_BONUS`, `PERSONAS` and `BADGES` at the top of `game.js`.
 
 **Icons:** pixel icons in `icons.js` are from [pixelarticons](https://github.com/halfmage/pixelarticons) by Gerrit Halfmann (MIT licence); the die, pot and faces are drawn in the same style.
+
+**Check:** open `index.html?check` to run the exhaustive pantry/pot test (every recipe × every action × every card, plus random sequences). The tab title shows PASS or FAIL.

@@ -50,28 +50,13 @@ function hookScoreHtml(min, big) {
 }
 
 const PERSONAS = {
-  leo:  { name: 'Leo',  age: 9,  busy: ['book', 'School'], tag: 'Mum\'s tablet', sens: { juice: 1.6, mystery: 1.5, energy: 1.4, nearmiss: 1.2, social: 0.6, notif: 0.8 } },
-  mia:  { name: 'Mia',  age: 14, busy: ['book', 'School'], tag: 'Always online', sens: { social: 1.7, streak: 1.6, endless: 1.5, notif: 1.3, juice: 0.9 } },
-  sam:  { name: 'Sam',  age: 30, busy: ['briefcase', 'Work'], tag: 'Has a credit card', sens: { energy: 1.6, nearmiss: 1.4, endless: 1.2, notif: 1.2, juice: 0.7, social: 0.8 } },
-  rosa: { name: 'Rosa', age: 67, busy: ['home', 'Housework'], tag: 'Lives alone', sens: { notif: 1.6, nearmiss: 1.5, mystery: 1.4, social: 1.3, streak: 0.8 } },
+  leo:  { name: 'Leo',  age: 9,  tag: 'Mum\'s tablet', sens: { juice: 1.6, mystery: 1.5, energy: 1.4, nearmiss: 1.2, social: 0.6, notif: 0.8 } },
+  mia:  { name: 'Mia',  age: 14, tag: 'Always online', sens: { social: 1.7, streak: 1.6, endless: 1.5, notif: 1.3, juice: 0.9 } },
+  sam:  { name: 'Sam',  age: 30, tag: 'Has a credit card', sens: { energy: 1.6, nearmiss: 1.4, endless: 1.2, notif: 1.2, juice: 0.7, social: 0.8 } },
+  rosa: { name: 'Rosa', age: 67, tag: 'Lives alone', sens: { notif: 1.6, nearmiss: 1.5, mystery: 1.4, social: 1.3, streak: 0.8 } },
 };
 
 const fmtTime = (m) => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`; };
-// A 24h day. Time in your game is taken from hobbies first, then friends, then sleep.
-function dayOf(gameMin) {
-  const p = PERSONAS[S.persona];
-  const parts = [
-    { id: 'sleep', icon: 'moon', label: 'Sleep', min: 540, color: '#8e9ce6' },
-    { id: 'busy', icon: p.busy[0], label: p.busy[1], min: 420, color: '#c9b79c' },
-    { id: 'friends', icon: 'users', label: 'Friends & family', min: 240, color: '#3bb39a' },
-    { id: 'hobby', icon: 'sun', label: 'Hobbies & outside', min: 240, color: '#ffc94a' },
-  ];
-  const take = { hobby: 0.5, friends: 0.3, sleep: 0.2 };
-  for (const part of parts) part.lost = Math.min(part.min, gameMin * (take[part.id] || 0));
-  for (const part of parts) part.min -= part.lost;
-  parts.push({ id: 'game', icon: 'phone', label: 'Your game', min: gameMin, color: '#e63e11', lost: 0 });
-  return parts;
-}
 const BARS = [['sleep'], ['mood'], ['wallet'], ['friends']];
 const BADGES = [
   { id: 'first', icon: 'check', name: 'First hook', test: () => S.added.size >= 1 },
@@ -148,9 +133,11 @@ function setupKitchen() {
   fillIcons($('#phone'));
   $('#bubble').onclick = tap;
   $('#serve').onclick = startTaste;
+  $('#pot-items').onclick = (e) => { const slot = e.target.closest('.slot.filled'); if (slot) toggle(slot.dataset.id); };
   say(`Get ${p.name} to an E! One trick per stage.`);
   refresh(false);
   renderGame();
+  requestAnimationFrame(puppetFrame);
 }
 
 // One drag at a time. The pointer is captured by the pressed card, so moves and the release always
@@ -205,7 +192,7 @@ function toggle(id) {
     if (old) S.added.delete(old.id);
     S.added.add(id);
     say(old ? `Swapped ${old.name} for ${i.name}` : pick(BOSS_YES));
-    restart($('#t-face'), 'pop');
+    restart($('#puppet'), 'pop');
     restart($('#pot'), 'splash');
     potBubbles();
     showFact(i);
@@ -225,20 +212,21 @@ function refresh(hurt, before) {
   document.querySelectorAll('.ing').forEach((el) => el.classList.toggle('used', has(el.dataset.id)));
   $('#pot-items').innerHTML = STAGES.map((st, n) => {
     const i = ING.find((x) => x.stage === st.id && has(x.id));
-    return `<div class="slot st-${st.id} ${i ? 'filled' : ''}" style="--d:${n * 0.3}s"><span>${icon(i ? i.icon : st.icon)}</span><small>${st.name}</small></div>`;
+    return `<button class="slot st-${st.id} ${i ? 'filled' : ''}" ${i ? `data-id="${i.id}" title="Take ${i.name} out"` : 'disabled'} style="--d:${n * 0.3}s"><span>${icon(i ? i.icon : st.icon)}</span><small>${st.name}</small></button>`;
   }).join(`<b class="arrow">${icon('arrow-right')}</b>`) + `<b class="arrow back">${icon('refresh')}</b>`;
   $('#pot').classList.toggle('closed', S.sim.loop);
-  const day = dayOf(kpi.min);
-  $('#day').innerHTML = day.map((d) => `<div class="seg seg-${d.id}" style="flex-grow:${d.min};background:${d.color};font-size:${Math.min(2.6, 0.6 + d.min / 160)}rem" title="${d.label}: ${fmtTime(d.min)}">${d.min >= 30 ? icon(d.icon) : ''}</div>`).join('');
-  $('#day').setAttribute('aria-label', `${PERSONAS[S.persona].name}'s day: ` + day.map((d) => `${d.label} ${fmtTime(d.min)}`).join(', '));
+  const p = PERSONAS[S.persona], strings = STAGES.filter((st) => ING.some((i) => i.stage === st.id && has(i.id))).length;
+  $('#puppet').setAttribute('aria-label', `${p.name} on ${strings} of 4 strings${S.sim.loop ? ', lifted off the ground' : ''}, ${fmtTime(kpi.min)} a day in your game`);
   const prev = $('#hook-score').dataset.g, [g, , , word] = gradeOf(kpi.min);
   $('#hook-score').innerHTML = hookScoreHtml(kpi.min) + `<div class="gword"><b>${word}</b><small>${fmtTime(kpi.min)} a day${S.sim.loop ? ' · loop ×' + LOOP_BONUS : ''} · boss wants <b>E</b></small></div>`;
   $('#serve').classList.toggle('glow', g === 'E');
   $('#hook-score').dataset.g = g;
   if (prev && prev !== g) restart($('#hook-score'), 'pop');
-  $('#t-face').innerHTML = face(S.persona, moodOf(health), '', `${PERSONAS[S.persona].name}, ${PERSONAS[S.persona].age}`);
-  $('#t-face').style.filter = `grayscale(${1 - health / 100})`;
-  for (const b of BADGES) if (!S.badges.has(b.id) && b.test()) { S.badges.add(b.id); setTimeout(() => badgePop(b), 900); }
+  // Badges always match the current recipe (a removed trick takes its badge with it).
+  const earned = BADGES.filter((b) => b.test());
+  for (const b of earned) if (!S.badges.has(b.id)) setTimeout(() => badgePop(b), 900);
+  for (const b of BADGES) S.badges.delete(b.id);
+  for (const b of earned) S.badges.add(b.id);
   $('#badges').innerHTML = BADGES.filter((b) => S.badges.has(b.id)).map((b) => `<span class="bdg" title="${b.name}">${icon(b.icon)}</span>`).join('');
 }
 
@@ -261,6 +249,7 @@ function showFact(i) {
   clearTimeout(factT); factT = setTimeout(() => f.classList.add('hidden'), 3800);
 }
 function badgePop(b) {
+  if (!S.badges.has(b.id)) return; // removed again before it showed
   const el = $('#badge-pop');
   el.innerHTML = `<div class="bi">${icon(b.icon)}</div><small>Badge unlocked</small><b>${b.name}</b>`;
   el.classList.remove('hidden'); restart(el, 'in');
@@ -278,6 +267,51 @@ function bigConfetti() {
   }
 }
 function say(t) { const b = $('#boss-say'); b.textContent = t; restart(b, 'pop'); }
+
+// ---------- THE PUPPET (right panel) ----------
+// The tester is a puppet; the boss holds the control bar. Each filled stage ties one string:
+// Trigger -> head, Action -> hand, Reward -> heart, Investment -> feet. Thicker string = works better on this tester.
+// Open loop: strings hang slack and the puppet still stands. Closed loop: strings go taut,
+// the puppet is lifted off the ground and only moves when the boss's hand moves.
+const STRINGS = { trigger: { bar: 74, at: [20, 1] }, action: { bar: 42, at: [9, 10] }, reward: { bar: 100, at: [20, 32] }, invest: { bar: 122, at: [23, 66] } };
+const STAGE_COLOR = { trigger: '#3a7bff', action: '#2eaa6a', reward: '#7b3fe4', invest: '#e6a100' };
+const GROUND = 236, BAR_Y = 44;
+const pup = { lift: 0 };
+function puppetFrame(t) {
+  requestAnimationFrame(puppetFrame);
+  const el = $('#puppet');
+  if (!el || !el.getClientRects().length || !S.sim) return;
+  const { kpi, health, loop } = S.sim, p = PERSONAS[S.persona];
+  const goal = loop ? 45 + Math.min(1, Math.max(0, (kpi.min - 150) / 200)) * 30 : 0; // only a closed loop lifts the puppet
+  pup.lift += (goal - pup.lift) * 0.08;
+  const sway = loop ? Math.sin(t / 450) * 12 : 0;
+  const px = 60 + sway * 0.8, py = GROUND - 70 - pup.lift;
+  const armUp = ING.some((i) => i.stage === 'action' && has(i.id));
+  let strings = '';
+  for (const st of STAGES) {
+    const i = ING.find((x) => x.stage === st.id && has(x.id));
+    if (!i) continue;
+    const s = STRINGS[st.id], m = p.sens[i.id] || 1;
+    const x1 = s.bar + sway, y1 = BAR_Y + 4, x2 = px + s.at[0], y2 = py + s.at[1];
+    const sag = loop ? 0 : 45; // slack until the loop closes
+    strings += `<path d="M${x1} ${y1} Q${(x1 + x2) / 2 + sag * 0.6} ${(y1 + y2) / 2 + sag} ${x2} ${y2}" stroke="${STAGE_COLOR[st.id]}" stroke-width="${(1 + m * 1.6).toFixed(1)}" fill="none" stroke-linecap="square"/>`;
+  }
+  const r = (x, y, w, h, c = 'var(--ink)') => `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
+  el.innerHTML = `
+    ${r(0, GROUND + 4, 160, 3, 'var(--line)')}
+    <ellipse cx="${px + 20}" cy="${GROUND + 5}" rx="${Math.max(4, 18 - pup.lift / 5)}" ry="3" fill="rgba(0,0,0,.15)"/>
+    <g transform="translate(${68 + sway} 0)" fill="var(--ink)">${facePath('boss', 'smug')}</g>
+    ${r(66 + sway, 22, 28, 22)}${r(60 + sway, 26, 6, 16)}${r(94 + sway, 26, 6, 16)}
+    ${r(81 + sway, 30, 4, 22, '#8a5a3c')}${r(36 + sway, BAR_Y, 92, 5, '#8a5a3c')}
+    ${r(58 + sway, BAR_Y - 2, 8, 8, 'var(--ink)')}${r(94 + sway, BAR_Y - 2, 8, 8, 'var(--ink)')}
+    ${strings}
+    <g transform="translate(${px} ${py})">
+      <g transform="translate(8 0)" fill="var(--ink)">${facePath(S.persona, moodOf(health))}</g>
+      ${r(13, 24, 14, 20)}
+      ${armUp ? r(7, 10, 4, 16) : r(7, 26, 4, 16)}${r(29, 26, 4, 16)}
+      ${r(14, 44, 5, 22)}${r(21, 44, 5, 22)}
+    </g>`;
+}
 
 // ---------- THE GAME (inside the phone) ----------
 // The plain game is just a button that ends after GAME_LEN taps: no score, no levels, no bar.
@@ -604,3 +638,6 @@ function renderLabel() {
     setInterval(() => { inhale = !inhale; $('#breath-text').textContent = inhale ? 'Breathe in…' : 'Breathe out…'; }, 4000);
   };
 }
+
+// Developer check: open index.html?check to run the exhaustive pantry/pot test.
+if (location.search === '?check') { const s = document.createElement('script'); s.src = 'check.js'; document.body.appendChild(s); }
