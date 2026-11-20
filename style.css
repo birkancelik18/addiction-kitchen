@@ -207,7 +207,7 @@ h4 { color: var(--muted); text-transform: uppercase; font-size: .75rem; letter-s
 .ing .ie { font-size: 1.7rem; }
 .ing .in { font-size: .8rem; font-weight: 600; }
 .ing.used { opacity: .35; border-style: dashed; transform: scale(.94); }
-.ing.used::after { content: '✓ in pot'; font-size: .65rem; color: var(--mint); font-weight: 700; }
+.ing.used::after { content: 'in pot'; font-size: .65rem; color: var(--mint); font-weight: 700; }
 .ghost { position: fixed; z-index: 60; font-size: 3rem; pointer-events: none; transform: translate(-50%, -50%) rotate(-10deg); filter: drop-shadow(0 8px 10px rgba(0,0,0,.25)); }
 
 .pot-zone {
@@ -350,8 +350,23 @@ h4 { color: var(--muted); text-transform: uppercase; font-size: .75rem; letter-s
 #tester .tester-head { justify-content: center; }
 #tester .t-face { font-size: 4rem; }
 #tester .t-mood { font-size: 3rem; }
-.t-mood.pop { animation: pop .4s; }
+.t-face.pop { animation: pop .4s; }
 .day { display: flex; flex-direction: column; width: 100%; height: 480px; border-radius: 18px; overflow: hidden; border: 3px solid var(--ink); }
 .seg { display: grid; place-items: center; flex-basis: 0; min-height: 0; overflow: hidden; transition: flex-grow .9s cubic-bezier(.2,.8,.2,1), font-size .9s; }
 .seg-game { animation: pulse-red 1.4s infinite; }
 @keyframes pulse-red { 50% { filter: brightness(1.25); } }
+
+/* ---- PIXEL ICONS: one style everywhere ---- */
+.px { width: 1em; height: 1em; vertical-align: -0.15em; shape-rendering: crispEdges; flex-shrink: 0; }
+.px.dim { opacity: .3; }
+.ing .ie, .slot span, .fe, .anti span { color: var(--cat); }
+.slot span .px { display: block; }
+.seg { color: rgba(0,0,0,.5); }
+.seg-game { color: #fff; }
+.tapper .px { color: #f0a500; width: 70%; height: 70%; }
+.boss-face { color: var(--ink); }
+.reels span .px { width: 70%; height: 70%; }
+.stage-lbl .px { color: var(--cat); }
+.arrow .px { width: .9em; height: .9em; }
+.logo .px, h1 .px { color: var(--tomato); }
+.mute .px { width: 60%; height: 60%; }

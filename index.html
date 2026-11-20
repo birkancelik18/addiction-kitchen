@@ -13,7 +13,7 @@
 <!-- 1. INTRO -->
 <section id="intro" class="screen active">
   <div class="intro-box">
-    <h1>Addiction Kitchen <span class="wobble">🍳</span></h1>
+    <h1>Addiction Kitchen <span class="wobble" data-icon="pot"></span></h1>
     <p class="lead">Cook the most addictive game you can.<br>Then taste it yourself.</p>
     <h3>Pick your taste tester</h3>
     <div id="personas" class="personas"></div>
@@ -24,21 +24,21 @@
 <!-- 2. KITCHEN -->
 <section id="kitchen" class="screen">
   <header class="topbar">
-    <div class="logo">🍳 DopaMine Studios</div>
+    <div class="logo"><span data-icon="pot"></span> DopaMine Studios</div>
     <div id="hook-score" class="hs-wrap"></div>
-    <div class="boss"><span class="boss-face">🧔</span><span id="boss-say" class="bubble-say">Make it sticky!</span></div>
+    <div class="boss"><span class="boss-face" data-face="boss"></span><span id="boss-say" class="bubble-say">Make it sticky!</span></div>
   </header>
   <main class="grid">
     <div class="panel" id="recipe">
       <h4>Pantry: build a hook loop in the pot</h4>
       <div id="pantry" class="pantry"></div>
-      <div id="pot" class="pot-zone"><div id="pot-items" class="pot-items"></div><div class="pot-emoji">🍲</div><div class="loop-msg">🔁 Loop closed!</div></div>
+      <div id="pot" class="pot-zone"><div id="pot-items" class="pot-items"></div><div class="pot-emoji" data-icon="pot"></div><div class="loop-msg">Loop closed!</div></div>
       <div id="badges" class="badges"></div>
-      <button id="serve" class="btn big mint wide">Serve 🍽️</button>
+      <button id="serve" class="btn big mint wide">Serve</button>
     </div>
     <div class="stage" id="stage"></div>
     <div class="panel" id="tester">
-      <div class="tester-head"><span id="t-face" class="t-face"></span><span id="t-mood" class="t-mood">😄</span></div>
+      <div class="tester-head"><span id="t-face" class="t-face"></span></div>
       <div id="day" class="day" role="img"></div>
     </div>
   </main>
@@ -49,9 +49,9 @@
 <!-- 3. TASTE TEST -->
 <section id="taste" class="screen">
   <header class="topbar">
-    <div class="logo">🍽️ Your turn to play</div>
+    <div class="logo"><span data-icon="pointer"></span> Your turn to play</div>
     <div class="timer"><div><div id="timebar"></div></div><span id="timetext">60s</span></div>
-    <button id="finish" class="btn ghost">I'm done ✓</button>
+    <button id="finish" class="btn ghost">I'm done</button>
   </header>
   <main class="taste-main">
     <div id="taste-stage" class="stage"></div>
@@ -59,7 +59,7 @@
       <div id="taste-score"></div>
       <h4>Your recipe</h4>
       <div id="taste-ings" class="chips"></div>
-      <p class="hint">⏱️ 60s · stop anytime</p>
+      <p class="hint">60 seconds · stop anytime</p>
     </aside>
   </main>
 </section>
@@ -84,8 +84,8 @@
   <div class="phone" id="phone">
     <div class="notch"></div>
     <div class="screen-in" id="screen-in">
-      <div class="hud"><span id="g-coins">🪙 0</span><span id="g-gems">💎 0</span><span id="g-energy"></span></div>
-      <div id="g-streak" class="banner hidden">🔥 Day 6 streak, play today or lose it!</div>
+      <div class="hud"><span id="g-coins"></span><span id="g-gems"></span><span id="g-energy"></span></div>
+      <div id="g-streak" class="banner hidden"><span data-icon="fire"></span> Day 6 streak, play today or lose it!</div>
       <div id="g-social" class="ticker hidden"></div>
       <div class="level"><span id="g-level">Level 1</span><div class="prog"><i id="g-prog"></i></div></div>
       <div id="g-combo" class="combo"></div>
@@ -96,7 +96,8 @@
   </div>
 </template>
 
-<button id="mute" class="mute" title="Sound on/off" aria-label="Toggle sound">🔊</button>
+<button id="mute" class="mute" title="Sound on/off" aria-label="Toggle sound" data-icon="volume"></button>
+<script src="icons.js"></script>
 <script src="game.js"></script>
 </body>
 </html>

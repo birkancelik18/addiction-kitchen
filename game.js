@@ -6,39 +6,39 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- DATA ----------
 // fx = [min/day, opens/day, k€/month, sleep, mood, wallet, friends]  (last four = damage to the tester)
 const ING = [
-  { id: 'juice', emoji: '✨', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', stage: 'action', does: 'Sounds, confetti, combos up to ×5', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
+  { id: 'juice', icon: 'sparkles', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', stage: 'action', does: 'Sounds, confetti, combos up to ×5', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
     fact: 'Big reactions to tiny wins = fake achievement.', antidote: 'Mute it. Try greyscale.' },
-  { id: 'bite', emoji: '⏱️', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels: 40 → 8 taps, +10 🪙 each', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
+  { id: 'bite', icon: 'clock', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels: 40 → 8 taps, +10 coins each', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
     fact: 'Tiny tasks → a reward every few seconds.', antidote: 'Pick your number of rounds first.' },
-  { id: 'mystery', emoji: '🎁', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A random chest after every level', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
+  { id: 'mystery', icon: 'gift', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A random chest after every level', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
     fact: 'Unpredictable rewards spike dopamine the most.', antidote: 'Would you buy it if you saw inside?' },
-  { id: 'nearmiss', emoji: '🎰', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', stage: 'reward', does: 'A spin after every level that almost wins', power: 12, fx: [8, 2, 3, 3, 8, 6, 0],
+  { id: 'nearmiss', icon: 'target', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', stage: 'reward', does: 'A spin after every level that almost wins', power: 12, fx: [8, 2, 3, 3, 8, 6, 0],
     fact: 'Almost winning feels like winning → try again.', antidote: 'Almost = lost. Odds never change.' },
-  { id: 'streak', emoji: '🔥', name: 'Daily Streak', term: 'Playing by appointment', cat: 'time', stage: 'invest', does: 'A streak you must not break', power: 11, fx: [6, 4, 0, 9, 5, 0, 3],
+  { id: 'streak', icon: 'fire', name: 'Daily Streak', term: 'Playing by appointment', cat: 'time', stage: 'invest', does: 'A streak you must not break', power: 11, fx: [6, 4, 0, 9, 5, 0, 3],
     fact: 'Fear of losing beats the joy of winning.', antidote: 'Break a streak on purpose.' },
-  { id: 'notif', emoji: '🔔', name: 'Ping!', term: 'External trigger', cat: 'time', stage: 'trigger', does: 'Push messages pull you back', power: 10, fx: [8, 9, 0, 11, 5, 0, 4],
+  { id: 'notif', icon: 'bell-ring', name: 'Ping!', term: 'External trigger', cat: 'time', stage: 'trigger', does: 'Push messages pull you back', power: 10, fx: [8, 9, 0, 11, 5, 0, 4],
     fact: 'The app decides when you come back.', antidote: 'Only humans may notify you.' },
-  { id: 'social', emoji: '👥', name: 'Last Seen', term: 'Social pressure (FOMO)', cat: 'social', stage: 'trigger', does: 'Rivals + "last seen" in the game', power: 12, fx: [10, 5, 1, 5, 12, 2, 9],
+  { id: 'social', icon: 'users', name: 'Last Seen', term: 'Social pressure (FOMO)', cat: 'social', stage: 'trigger', does: 'Rivals + "last seen" in the game', power: 12, fx: [10, 5, 1, 5, 12, 2, 9],
     fact: 'Friends online, you falling behind = FOMO.', antidote: 'Hide your "last seen".' },
-  { id: 'endless', emoji: '♾️', name: 'Bottomless Bowl', term: 'No stopping cues', cat: 'time', stage: 'action', does: 'Next level starts by itself', power: 14, fx: [20, 1, 0, 15, 6, 0, 9],
+  { id: 'endless', icon: 'infinity', name: 'Bottomless Bowl', term: 'No stopping cues', cat: 'time', stage: 'action', does: 'Next level starts by itself', power: 14, fx: [20, 1, 0, 15, 6, 0, 9],
     fact: 'No stopping cue → no moment to stop.', antidote: 'Set your own timer.' },
-  { id: 'energy', emoji: '⚡', name: 'Pay to Skip', term: 'Energy & gems', cat: 'money', stage: 'invest', does: '3 levels, then wait or pay €0.99', power: 9, fx: [6, 4, 9, 3, 6, 18, 0],
+  { id: 'energy', icon: 'zap', name: 'Pay to Skip', term: 'Energy & gems', cat: 'money', stage: 'invest', does: '3 levels, then wait or pay €0.99', power: 9, fx: [6, 4, 9, 3, 6, 18, 0],
     fact: 'Create frustration, then sell the cure.', antidote: '€0.99/day = €361/year.' },
 ];
 // Nir Eyal's Hook model: a habit forms when all four stages form a loop. One ingredient per stage.
 const STAGES = [
-  { id: 'trigger', icon: '🔔', name: 'Trigger', hint: 'brings them back' },
-  { id: 'action', icon: '👆', name: 'Action', hint: 'easy to start' },
-  { id: 'reward', icon: '🎲', name: 'Reward', hint: 'unpredictable' },
-  { id: 'invest', icon: '🔒', name: 'Investment', hint: 'hard to leave' },
+  { id: 'trigger', icon: 'bell', name: 'Trigger', hint: 'brings them back' },
+  { id: 'action', icon: 'pointer', name: 'Action', hint: 'easy to start' },
+  { id: 'reward', icon: 'dice', name: 'Reward', hint: 'unpredictable' },
+  { id: 'invest', icon: 'lock', name: 'Investment', hint: 'hard to leave' },
 ];
 const LOOP_BONUS = 1.5;
 // Families from Zagal et al.'s dark game design patterns (time, money, social) plus the later "psychological" group.
 const CATS = {
-  time:   { icon: '⏰', label: 'Steals time' },
-  money:  { icon: '💰', label: 'Costs money' },
-  social: { icon: '👥', label: 'Social pressure' },
-  mind:   { icon: '🧠', label: 'Mind tricks' },
+  time:   { icon: 'clock', label: 'Steals time' },
+  money:  { icon: 'coins', label: 'Costs money' },
+  social: { icon: 'users', label: 'Social pressure' },
+  mind:   { icon: 'eye', label: 'Mind tricks' },
 };
 // Nutri-Score-style grade: one letter and one colour beat a detailed table for quick understanding.
 // The grade measures the effect: minutes per day the game takes from THIS tester. The boss wants an E.
@@ -50,10 +50,10 @@ function hookScoreHtml(min, big) {
 }
 
 const PERSONAS = {
-  leo:  { name: 'Leo',  age: 9,  face: '👦', busy: ['🏫', 'School'], tag: 'Mum\'s tablet', sens: { juice: 1.6, mystery: 1.5, energy: 1.4, nearmiss: 1.2, social: 0.6, notif: 0.8 } },
-  mia:  { name: 'Mia',  age: 14, face: '👧', busy: ['🏫', 'School'], tag: 'Always online', sens: { social: 1.7, streak: 1.6, endless: 1.5, notif: 1.3, juice: 0.9 } },
-  sam:  { name: 'Sam',  age: 30, face: '🧑', busy: ['💼', 'Work'], tag: 'Has a credit card', sens: { energy: 1.6, nearmiss: 1.4, endless: 1.2, notif: 1.2, juice: 0.7, social: 0.8 } },
-  rosa: { name: 'Rosa', age: 67, face: '👵', busy: ['🏡', 'Housework'], tag: 'Lives alone', sens: { notif: 1.6, nearmiss: 1.5, mystery: 1.4, social: 1.3, streak: 0.8 } },
+  leo:  { name: 'Leo',  age: 9,  busy: ['book', 'School'], tag: 'Mum\'s tablet', sens: { juice: 1.6, mystery: 1.5, energy: 1.4, nearmiss: 1.2, social: 0.6, notif: 0.8 } },
+  mia:  { name: 'Mia',  age: 14, busy: ['book', 'School'], tag: 'Always online', sens: { social: 1.7, streak: 1.6, endless: 1.5, notif: 1.3, juice: 0.9 } },
+  sam:  { name: 'Sam',  age: 30, busy: ['briefcase', 'Work'], tag: 'Has a credit card', sens: { energy: 1.6, nearmiss: 1.4, endless: 1.2, notif: 1.2, juice: 0.7, social: 0.8 } },
+  rosa: { name: 'Rosa', age: 67, busy: ['home', 'Housework'], tag: 'Lives alone', sens: { notif: 1.6, nearmiss: 1.5, mystery: 1.4, social: 1.3, streak: 0.8 } },
 };
 
 const fmtTime = (m) => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`; };
@@ -61,30 +61,31 @@ const fmtTime = (m) => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 6
 function dayOf(gameMin) {
   const p = PERSONAS[S.persona];
   const parts = [
-    { id: 'sleep', icon: '😴', label: 'Sleep', min: 540, color: '#8e9ce6' },
+    { id: 'sleep', icon: 'moon', label: 'Sleep', min: 540, color: '#8e9ce6' },
     { id: 'busy', icon: p.busy[0], label: p.busy[1], min: 420, color: '#c9b79c' },
-    { id: 'friends', icon: '🫂', label: 'Friends & family', min: 240, color: '#3bb39a' },
-    { id: 'hobby', icon: '🎨', label: 'Hobbies & outside', min: 240, color: '#ffc94a' },
+    { id: 'friends', icon: 'users', label: 'Friends & family', min: 240, color: '#3bb39a' },
+    { id: 'hobby', icon: 'sun', label: 'Hobbies & outside', min: 240, color: '#ffc94a' },
   ];
   const take = { hobby: 0.5, friends: 0.3, sleep: 0.2 };
   for (const part of parts) part.lost = Math.min(part.min, gameMin * (take[part.id] || 0));
   for (const part of parts) part.min -= part.lost;
-  parts.push({ id: 'game', icon: '📱', label: 'Your game', min: gameMin, color: '#e63e11', lost: 0 });
+  parts.push({ id: 'game', icon: 'phone', label: 'Your game', min: gameMin, color: '#e63e11', lost: 0 });
   return parts;
 }
-const BARS = [['sleep', '😴'], ['mood', '🙂'], ['wallet', '💶'], ['friends', '🫂']];
+const BARS = [['sleep'], ['mood'], ['wallet'], ['friends']];
 const BADGES = [
-  { id: 'first', icon: '🥄', name: 'First hook', test: () => S.added.size >= 1 },
-  { id: 'loop', icon: '🔁', name: 'Loop closed', test: () => S.sim.loop },
-  { id: 'casino', icon: '🎰', name: 'Casino architect', test: () => has('nearmiss') && has('energy') },
-  { id: 'thief', icon: '⏳', name: 'Time thief', test: () => has('endless') && has('notif') },
-  { id: 'fomo', icon: '👻', name: 'FOMO factory', test: () => has('social') && has('streak') },
-  { id: 'wallet', icon: '💸', name: 'Wallet drainer', test: () => has('energy') && has('mystery') },
-  { id: 'boss', icon: '🏆', name: 'Boss\'s favourite', test: () => gradeOf(S.sim.kpi.min)[0] === 'E' },
+  { id: 'first', icon: 'check', name: 'First hook', test: () => S.added.size >= 1 },
+  { id: 'loop', icon: 'refresh', name: 'Loop closed', test: () => S.sim.loop },
+  { id: 'casino', icon: 'target', name: 'Casino architect', test: () => has('nearmiss') && has('energy') },
+  { id: 'thief', icon: 'hourglass', name: 'Time thief', test: () => has('endless') && has('notif') },
+  { id: 'fomo', icon: 'users', name: 'FOMO factory', test: () => has('social') && has('streak') },
+  { id: 'wallet', icon: 'money', name: 'Wallet drainer', test: () => has('energy') && has('mystery') },
+  { id: 'boss', icon: 'trophy', name: 'Boss\'s favourite', test: () => gradeOf(S.sim.kpi.min)[0] === 'E' },
 ];
-const BOSS_YES = ['Now we\'re cooking! 📈', 'Retention UP! 🤑', 'Investors love it!', 'More! MORE!', 'Chart-topper vibes 🚀'];
-const BOSS_NO = ['Taking it OUT?! 😤', 'Flat is dead.', 'Designer or doctor?'];
-const MOODS = [[85, '😄'], [65, '🙂'], [45, '😐'], [25, '😟'], [10, '😫'], [-1, '🧟']];
+const BOSS_YES = ['Now we\'re cooking!', 'Retention UP!', 'Investors love it!', 'More! MORE!', 'Chart-topper vibes!'];
+const BOSS_NO = ['Taking it OUT?!', 'Flat is dead.', 'Designer or doctor?'];
+const MOODS = [[85, 'happy'], [65, 'ok'], [45, 'neutral'], [25, 'sad'], [10, 'tired'], [-1, 'gone']];
+const moodOf = (health) => MOODS.find(([t]) => health > t)[1];
 
 // ---------- STATE ----------
 const S = { persona: null, added: new Set(), badges: new Set(), sim: null };
@@ -116,11 +117,18 @@ function simulate() {
   return { kpi, life, health, loop };
 }
 
+// ---------- STATIC ICONS ----------
+function fillIcons(root = document) {
+  root.querySelectorAll('[data-icon]').forEach((el) => { el.innerHTML = icon(el.dataset.icon); });
+  root.querySelectorAll('[data-face]').forEach((el) => { el.innerHTML = face(el.dataset.face, 'smug'); });
+}
+fillIcons();
+
 // ---------- INTRO ----------
 for (const [key, p] of Object.entries(PERSONAS)) {
   const b = document.createElement('button');
   b.className = 'persona';
-  b.innerHTML = `<div class="face">${p.face}</div><b>${p.name}, ${p.age}</b><small>${p.tag}</small>`;
+  b.innerHTML = `<div class="face">${face(key)}</div><b>${p.name}, ${p.age}</b><small>${p.tag}</small>`;
   b.onclick = () => {
     document.querySelectorAll('.persona').forEach((x) => x.classList.remove('sel'));
     b.classList.add('sel'); S.persona = key; $('#start').disabled = false;
@@ -132,13 +140,12 @@ $('#start').onclick = () => { setupKitchen(); show('kitchen'); };
 // ---------- KITCHEN ----------
 function setupKitchen() {
   const p = PERSONAS[S.persona];
-  $('#t-face').textContent = p.face;
-  $('#t-face').title = `${p.name}, ${p.age}`;
-  $('#pantry').innerHTML = STAGES.map((st) => `<div class="stage-row st-${st.id}"><div class="stage-lbl">${st.icon} ${st.name}<small>${st.hint}</small></div><div class="stage-cards">${
+  $('#pantry').innerHTML = STAGES.map((st) => `<div class="stage-row st-${st.id}"><div class="stage-lbl"><span>${icon(st.icon)} ${st.name}</span><small>${st.hint}</small></div><div class="stage-cards">${
     ING.filter((i) => i.stage === st.id).map((i) =>
-      `<div class="ing" data-id="${i.id}" title="📱 ${i.does.replaceAll('"', '&quot;')}"><span class="ie">${i.emoji}</span><span class="in">${i.name}</span><span class="it">${i.term}</span></div>`).join('')}</div></div>`).join('');
+      `<div class="ing" data-id="${i.id}" title="${i.does.replaceAll('"', '&quot;')}"><span class="ie">${icon(i.icon)}</span><span class="in">${i.name}</span><span class="it">${i.term}</span></div>`).join('')}</div></div>`).join('');
   document.querySelectorAll('.ing').forEach(makeDraggable);
   $('#stage').appendChild($('#phone-tpl').content.cloneNode(true));
+  fillIcons($('#phone'));
   $('#bubble').onclick = tap;
   $('#serve').onclick = startTaste;
   say(`Get ${p.name} to an E! One trick per stage.`);
@@ -171,7 +178,7 @@ function makeDraggable(el) {
     if (drag?.id !== id) return;
     if (!drag.ghost && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) {
       drag.ghost = document.createElement('div'); drag.ghost.className = 'ghost';
-      drag.ghost.textContent = ING.find((i) => i.id === id).emoji;
+      drag.ghost.innerHTML = icon(ING.find((i) => i.id === id).icon);
       document.body.appendChild(drag.ghost);
     }
     if (drag.ghost) { drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; $('#pot').classList.toggle('hover', overPot(e)); }
@@ -197,14 +204,14 @@ function toggle(id) {
     const old = ING.find((x) => x.stage === i.stage && has(x.id));
     if (old) S.added.delete(old.id);
     S.added.add(id);
-    say(old ? `Swapped ${old.emoji} for ${i.emoji}` : pick(BOSS_YES));
-    restart($('#t-mood'), 'pop');
+    say(old ? `Swapped ${old.name} for ${i.name}` : pick(BOSS_YES));
+    restart($('#t-face'), 'pop');
     restart($('#pot'), 'splash');
     potBubbles();
     showFact(i);
     refresh(true, before);
-    if (S.sim.loop && !before.loop) say(`🔁 Loop closed! Every trick ×${LOOP_BONUS}`);
-    if (gradeOf(S.sim.kpi.min)[0] === 'E') say(`🏆 An E! ${PERSONAS[S.persona].name} is hooked. Serve it!`);
+    if (S.sim.loop && !before.loop) say(`Loop closed! Every trick ×${LOOP_BONUS}`);
+    if (gradeOf(S.sim.kpi.min)[0] === 'E') say(`An E! ${PERSONAS[S.persona].name} is hooked. Serve it!`);
     if (id === 'notif') setTimeout(notify, 500);
     if (id === 'juice') burst(14);
     beep(660, 0.12); beep(990, 0.12, 'triangle', 0.08);
@@ -218,21 +225,21 @@ function refresh(hurt, before) {
   document.querySelectorAll('.ing').forEach((el) => el.classList.toggle('used', has(el.dataset.id)));
   $('#pot-items').innerHTML = STAGES.map((st, n) => {
     const i = ING.find((x) => x.stage === st.id && has(x.id));
-    return `<div class="slot st-${st.id} ${i ? 'filled' : ''}" style="--d:${n * 0.3}s"><span>${i ? i.emoji : st.icon}</span><small>${st.name}</small></div>`;
-  }).join('<b class="arrow">→</b>') + '<b class="arrow back">↺</b>';
+    return `<div class="slot st-${st.id} ${i ? 'filled' : ''}" style="--d:${n * 0.3}s"><span>${icon(i ? i.icon : st.icon)}</span><small>${st.name}</small></div>`;
+  }).join(`<b class="arrow">${icon('arrow-right')}</b>`) + `<b class="arrow back">${icon('refresh')}</b>`;
   $('#pot').classList.toggle('closed', S.sim.loop);
   const day = dayOf(kpi.min);
-  $('#day').innerHTML = day.map((d) => `<div class="seg seg-${d.id}" style="flex-grow:${d.min};background:${d.color};font-size:${Math.min(2.6, 0.6 + d.min / 160)}rem" title="${d.label}: ${fmtTime(d.min)}">${d.min >= 30 ? d.icon : ''}</div>`).join('');
+  $('#day').innerHTML = day.map((d) => `<div class="seg seg-${d.id}" style="flex-grow:${d.min};background:${d.color};font-size:${Math.min(2.6, 0.6 + d.min / 160)}rem" title="${d.label}: ${fmtTime(d.min)}">${d.min >= 30 ? icon(d.icon) : ''}</div>`).join('');
   $('#day').setAttribute('aria-label', `${PERSONAS[S.persona].name}'s day: ` + day.map((d) => `${d.label} ${fmtTime(d.min)}`).join(', '));
   const prev = $('#hook-score').dataset.g, [g, , , word] = gradeOf(kpi.min);
-  $('#hook-score').innerHTML = hookScoreHtml(kpi.min) + `<div class="gword"><b>${word}</b><small>${fmtTime(kpi.min)} a day${S.sim.loop ? ' · 🔁 loop ×' + LOOP_BONUS : ''} · boss wants <b>E</b></small></div>`;
+  $('#hook-score').innerHTML = hookScoreHtml(kpi.min) + `<div class="gword"><b>${word}</b><small>${fmtTime(kpi.min)} a day${S.sim.loop ? ' · loop ×' + LOOP_BONUS : ''} · boss wants <b>E</b></small></div>`;
   $('#serve').classList.toggle('glow', g === 'E');
   $('#hook-score').dataset.g = g;
   if (prev && prev !== g) restart($('#hook-score'), 'pop');
-  $('#t-mood').textContent = MOODS.find(([t]) => health > t)[1];
+  $('#t-face').innerHTML = face(S.persona, moodOf(health), '', `${PERSONAS[S.persona].name}, ${PERSONAS[S.persona].age}`);
   $('#t-face').style.filter = `grayscale(${1 - health / 100})`;
   for (const b of BADGES) if (!S.badges.has(b.id) && b.test()) { S.badges.add(b.id); setTimeout(() => badgePop(b), 900); }
-  $('#badges').innerHTML = BADGES.filter((b) => S.badges.has(b.id)).map((b) => `<span class="bdg" title="${b.name}">${b.icon}</span>`).join('');
+  $('#badges').innerHTML = BADGES.filter((b) => S.badges.has(b.id)).map((b) => `<span class="bdg" title="${b.name}">${icon(b.icon)}</span>`).join('');
 }
 
 const color = (v) => (v > 60 ? 'var(--mint)' : v > 30 ? 'var(--mustard)' : 'var(--tomato)');
@@ -248,14 +255,14 @@ let factT;
 function showFact(i) {
   const f = $('#fact');
   const p = PERSONAS[S.persona], m = p.sens[i.id] || 1;
-  const fit = m > 1.2 ? `<div class="fit hot">🎯 Works great on ${p.name}!</div>` : m < 1 ? `<div class="fit cold">😴 ${p.name} barely cares</div>` : '';
-  f.innerHTML = `<span class="fe">${i.emoji}</span><div><b>${i.name}</b> <small class="term">${STAGES.find((st) => st.id === i.stage).icon} ${i.term}</small><br>${i.fact}<div class="does">📱 ${i.does}</div>${fit}</div>`;
+  const fit = m > 1.2 ? `<div class="fit hot">Works great on ${p.name}!</div>` : m < 1 ? `<div class="fit cold">${p.name} barely cares</div>` : '';
+  f.innerHTML = `<span class="fe st-${i.stage}">${icon(i.icon)}</span><div><b>${i.name}</b> <small class="term">${i.term}</small><br>${i.fact}<div class="does">${icon('phone')} ${i.does}</div>${fit}</div>`;
   f.classList.remove('hidden'); restart(f, 'in');
   clearTimeout(factT); factT = setTimeout(() => f.classList.add('hidden'), 3800);
 }
 function badgePop(b) {
   const el = $('#badge-pop');
-  el.innerHTML = `<div class="bi">${b.icon}</div><small>Badge unlocked</small><b>${b.name}</b>`;
+  el.innerHTML = `<div class="bi">${icon(b.icon)}</div><small>Badge unlocked</small><b>${b.name}</b>`;
   el.classList.remove('hidden'); restart(el, 'in');
   fanfare(); bigConfetti();
   setTimeout(() => el.classList.add('hidden'), 2000);
@@ -278,7 +285,7 @@ const COIN_GOAL = 100;
 function unlockCrown() {
   G.crown = true;
   if (G.taste) G.stats.crownSec = Math.round((Date.now() - tStart) / 1000);
-  if (has('juice')) { toastMsg('👑 Golden Bubble unlocked!'); burst(30); fanfare(); }
+  if (has('juice')) { toastMsg(`${icon('crown')} Golden Bubble unlocked!`); burst(30); fanfare(); }
   else toastMsg('Golden Bubble unlocked.');
 }
 
@@ -287,12 +294,12 @@ function renderGame() {
   if (!phone) return;
   phone.style.setProperty('--heat', S.added.size / STAGES.length);
   $('#screen-in').classList.toggle('juicy', has('juice'));
-  $('#g-coins').textContent = `🪙 ${G.coins}/${COIN_GOAL} 👑`;
+  $('#g-coins').innerHTML = `${icon('coins')} ${G.coins}/${COIN_GOAL} ${icon('crown')}`;
   if (G.coins >= COIN_GOAL && !G.crown) unlockCrown();
-  $('#bubble').textContent = G.crown ? '👑' : has('juice') ? '🫧' : 'tap';
-  $('#g-gems').textContent = '💎 ' + G.gems;
+  $('#bubble').innerHTML = G.crown ? icon('crown') : has('juice') ? '' : 'tap';
+  $('#g-gems').innerHTML = `${icon('gem')} ${G.gems}`;
   $('#g-gems').classList.toggle('hidden', !has('mystery') && !has('nearmiss') && !has('energy'));
-  $('#g-energy').textContent = has('energy') ? '⚡'.repeat(G.energy) + '·'.repeat(3 - G.energy) : '';
+  $('#g-energy').innerHTML = has('energy') ? icon('zap').repeat(G.energy) + icon('zap', 'dim').repeat(3 - G.energy) : '';
   $('#g-streak').classList.toggle('hidden', !has('streak'));
   $('#g-social').classList.toggle('hidden', !has('social'));
   $('#g-level').textContent = 'Level ' + G.level;
@@ -339,30 +346,30 @@ function afterLevel(next) {
       [{ label: 'stop playing', cls: 'tiny', fn: () => { clearInterval(t); if (G.taste) { G.busy = false; finish(); } else next(); } }]);
     t = setInterval(() => { n--; if (n <= 0 || !$('#cd')) { clearInterval(t); next(); } else $('#cd').textContent = n; }, 600);
   } else {
-    const bonus = has('bite') ? '<p>+10 🪙</p>' : '';
-    if (has('juice')) modal(`<h3>🎉 LEVEL UP! 🎉</h3>${bonus}`, [{ label: 'Next level ▶', fn: next }]);
+    const bonus = has('bite') ? `<p>+10 ${icon('coins')}</p>` : '';
+    if (has('juice')) modal(`<h3>${icon('star')} LEVEL UP! ${icon('star')}</h3>${bonus}`, [{ label: 'Next level', fn: next }]);
     else modal(`<p>Level ${G.level - 1} complete.</p>${bonus}`, [{ label: 'Continue', cls: 'plain', fn: next }]);
   }
 }
 
-const SYMS = ['🍒', '🍋', '⭐', '🔔', '💎'];
+const SYMS = ['apple', 'star', 'heart', 'bell', 'gem'];
 function chest(done) {
-  const icon = has('nearmiss') ? '🎰' : '🎁';
-  modal(`<h3>${icon} ${has('nearmiss') ? 'Jackpot spin!' : 'Mystery chest!'}</h3><div class="chest" id="chest">${icon}</div><p><small>Could be a 💎 jackpot…</small></p>`,
-    [{ label: has('nearmiss') ? 'Spin 🎰' : 'Open it 🎁', cls: 'glow', fn: () => open() }, { label: 'No thanks', cls: 'tiny', fn: done }]);
+  const ic = has('nearmiss') ? 'target' : 'gift';
+  modal(`<h3>${has('nearmiss') ? 'Jackpot spin!' : 'Mystery chest!'}</h3><div class="chest" id="chest">${icon(ic)}</div><p><small>Could be a jackpot…</small></p>`,
+    [{ label: has('nearmiss') ? 'Spin' : 'Open it', cls: 'glow', fn: () => open() }, { label: 'No thanks', cls: 'tiny', fn: done }]);
   const open = () => {
     G.stats.boxes++;
     const r = Math.random();
     let res, msg, reward;
-    if (r < 0.05) { res = ['💎', '💎', '💎']; msg = '💎 JACKPOT!!! 💎'; reward = () => { G.gems += 5; }; }
-    else if (r < 0.3) { const s = pick(['🍒', '🍋', '⭐']); res = [s, s, s]; msg = 'Nice! +15 🪙'; reward = () => { G.coins += 15; }; }
-    else if (has('nearmiss')) { res = ['💎', '💎', pick(['🍒', '🍋', '⭐'])]; msg = 'SO CLOSE!!! 😱'; reward = () => { G.coins += 1; }; G.stats.near++; }
-    else { res = mixed(); msg = 'Nothing. +1 🪙'; reward = () => { G.coins += 1; }; }
-    modal('<h3>Opening…</h3><div class="reels"><span>❔</span><span>❔</span><span>❔</span></div><p id="rmsg">&nbsp;</p>');
+    if (r < 0.05) { res = ['gem', 'gem', 'gem']; msg = 'JACKPOT!!!'; reward = () => { G.gems += 5; }; }
+    else if (r < 0.3) { const s = pick(['apple', 'star', 'heart']); res = [s, s, s]; msg = 'Nice! +15 coins'; reward = () => { G.coins += 15; }; }
+    else if (has('nearmiss')) { res = ['gem', 'gem', pick(['apple', 'star', 'heart'])]; msg = 'SO CLOSE!!!'; reward = () => { G.coins += 1; }; G.stats.near++; }
+    else { res = mixed(); msg = 'Nothing. +1 coin'; reward = () => { G.coins += 1; }; }
+    modal('<h3>Opening…</h3><div class="reels"><span></span><span></span><span></span></div><p id="rmsg">&nbsp;</p>');
     const spans = [...document.querySelectorAll('.reels span')];
-    const spin = setInterval(() => spans.forEach((s) => { if (!s.classList.contains('stop')) s.textContent = pick(SYMS); }), 70);
+    const spin = setInterval(() => spans.forEach((s) => { if (!s.classList.contains('stop')) s.innerHTML = icon(pick(SYMS)); }), 70);
     res.forEach((sym, n) => setTimeout(() => {
-      spans[n].textContent = sym; spans[n].classList.add('stop');
+      spans[n].innerHTML = icon(sym); spans[n].classList.add('stop');
       if (has('juice')) beep(500 + n * 150, 0.1);
       if (n === 2) {
         clearInterval(spin); reward(); renderGame();
@@ -377,35 +384,36 @@ function chest(done) {
   };
   $('#chest').onclick = open;
 }
-function mixed() { const s = [...SYMS].sort(() => Math.random() - 0.5); return s[0] === '💎' && s[1] === '💎' ? s.slice(1, 4) : s.slice(0, 3); }
+function mixed() { const s = [...SYMS].sort(() => Math.random() - 0.5); return s[0] === 'gem' && s[1] === 'gem' ? s.slice(1, 4) : s.slice(0, 3); }
 
 function outOfEnergy() {
   const btns = [];
-  if (G.gems >= 2) btns.push({ label: '💎 Refill (2 gems)', fn: () => { G.gems -= 2; G.energy = 3; closeModal(); renderGame(); } });
-  btns.push({ label: '💳 Refill NOW €0.99', cls: 'glow', fn: () => { G.stats.spent += 0.99; G.energy = 3; closeModal(); renderGame(); if (has('juice')) fanfare(); } });
+  if (G.gems >= 2) btns.push({ label: 'Refill (2 gems)', fn: () => { G.gems -= 2; G.energy = 3; closeModal(); renderGame(); } });
+  btns.push({ label: 'Refill NOW €0.99', cls: 'glow', fn: () => { G.stats.spent += 0.99; G.energy = 3; closeModal(); renderGame(); if (has('juice')) fanfare(); } });
   btns.push({ label: 'Wait', cls: 'tiny', fn: closeModal });
-  modal('<h3>⚡ Out of energy!</h3><p>Refill in <b>0:12</b>…</p>', btns);
+  modal(`<h3>${icon('zap')} Out of energy!</h3><p>Refill in <b>0:12</b>…</p>`, btns);
 }
 
 // Background loops: energy refill, social ticker, notifications
 setInterval(() => { if (has('energy') && G.energy < 3) { G.energy++; renderGame(); } }, 12000);
 setInterval(() => {
   if (!$('#g-social') || !has('social')) return;
-  const lines = ['👀 Luca: last seen 1m ago', `🏆 Sara passed you! (Lv ${G.level + 1})`, '💬 3 friends playing now', '🟢 Sara is online', `😏 Luca: "beat lv ${G.level + 2}, I dare you"`];
-  $('#g-social').innerHTML = `<span>${pick(lines)}</span>`;
+  const lines = ['Luca: last seen 1m ago', `Sara passed you! (Lv ${G.level + 1})`, '3 friends playing now', 'Sara is online', `Luca: "beat lv ${G.level + 2}, I dare you"`];
+  $('#g-social').innerHTML = `<span>${icon('users')} ${pick(lines)}</span>`;
 }, 3500);
 setInterval(() => { if (has('notif')) notify(); }, 9000);
 
 function notify() {
   if (!$('#g-toasts')) return;
   // Only mention what is really in this game.
-  const msgs = ['😢 We miss you! Come back', '👀 You haven\'t played in a while'];
-  if (has('mystery') || has('nearmiss')) msgs.push('🎁 Free spin ready!');
-  if (has('energy')) msgs.push('⚡ Energy full! Come back!');
-  if (has('streak')) msgs.push('🔥 Streak in danger!');
-  if (has('social')) msgs.push('🏆 Sara beat your score!');
+  const msgs = [['bell', 'We miss you! Come back'], ['bell', 'You haven\'t played in a while']];
+  if (has('mystery') || has('nearmiss')) msgs.push(['gift', 'Free spin ready!']);
+  if (has('energy')) msgs.push(['zap', 'Energy full! Come back!']);
+  if (has('streak')) msgs.push(['fire', 'Streak in danger!']);
+  if (has('social')) msgs.push(['trophy', 'Sara beat your score!']);
   const t = document.createElement('div'); t.className = 'toast';
-  t.innerHTML = `<span>${pick(msgs)}</span><b>Open</b>`;
+  const [ic, text] = pick(msgs);
+  t.innerHTML = `<span>${icon(ic)} ${text}</span><b>Open</b>`;
   t.onclick = () => { G.stats.notifTaps++; G.coins += 3; renderGame(); t.remove(); if (has('juice')) beep(880, 0.08); };
   $('#g-toasts').appendChild(t);
   if (has('juice')) beep(1200, 0.05);
@@ -448,7 +456,7 @@ function burst(n) {
 function shake() { restart($('#phone'), 'shake'); }
 
 let ac, muted = false;
-$('#mute').onclick = () => { muted = !muted; $('#mute').textContent = muted ? '🔇' : '🔊'; };
+$('#mute').onclick = () => { muted = !muted; $('#mute').innerHTML = icon(muted ? 'mute' : 'volume'); };
 function beep(freq, dur, type = 'triangle', delay = 0) {
   if (muted) return;
   try {
@@ -466,17 +474,17 @@ let tStart, tTimer, timeUpAt;
 const TASTE_SEC = 60;
 
 function startTaste() {
-  say(S.added.size ? 'Taste time 😋' : 'An EMPTY pot?! 😡');
+  say(S.added.size ? 'Taste time!' : 'An EMPTY pot?!');
   if (S.added.size <= 2) S.badges.add('clean');
   Object.assign(G, { coins: 0, gems: 0, level: 1, prog: 0, energy: 3, busy: false, taste: true, timeUp: false, warned: false, crown: false, combo: 0 });
   for (const k in G.stats) G.stats[k] = 0;
   closeModal();
   $('#taste-stage').appendChild($('#phone'));
   $('#taste-score').innerHTML = hookScoreHtml(S.sim.kpi.min);
-  $('#taste-ings').innerHTML = ING.map((i) => `<span class="chip ${has(i.id) ? '' : 'off'}">${i.emoji} ${i.name}</span>`).join('');
+  $('#taste-ings').innerHTML = ING.map((i) => `<span class="chip ${has(i.id) ? '' : 'off'}">${icon(i.icon)} ${i.name}</span>`).join('');
   renderGame();
   show('taste');
-  modal(`<h3>🍽️ Your turn!</h3><p>Play the game <b>you</b> cooked.<br>🎯 Collect ${COIN_GOAL} 🪙 to unlock the 👑 Golden Bubble.<br>⏱️ 60s · stop anytime.</p>`,
+  modal(`<h3>Your turn!</h3><p>Play the game <b>you</b> cooked.<br>Collect ${COIN_GOAL} ${icon('coins')} to unlock the Golden Bubble ${icon('crown')}<br>60 seconds · stop anytime.</p>`,
     [{ label: 'Play ▶', fn: () => { closeModal(); tStart = Date.now(); tTimer = setInterval(tick, 100); } }]);
 }
 
@@ -485,7 +493,7 @@ function tick() {
   if (left > 0) {
     $('#timebar').style.width = (100 * left / TASTE_SEC) + '%';
     $('#timetext').textContent = Math.ceil(left) + 's';
-    if (has('streak') && left < 20 && !G.warned) { G.warned = true; toastMsg('⏰ Streak expires soon!'); }
+    if (has('streak') && left < 20 && !G.warned) { G.warned = true; toastMsg(`${icon('fire')} Streak expires soon!`); }
     return;
   }
   if (!G.timeUp) {
@@ -503,14 +511,14 @@ function toastMsg(txt) {
 
 function timeUpModal() {
   const hooks = [];
-  if (has('streak')) hooks.push('🔥 Keep your streak!');
-  if (has('social')) hooks.push('🏆 Sara is 1 level ahead…');
-  if (has('mystery') || has('nearmiss')) hooks.push('💎 Next spin = jackpot?');
+  if (has('streak')) hooks.push(`${icon('fire')} Keep your streak!`);
+  if (has('social')) hooks.push(`${icon('trophy')} Sara is 1 level ahead…`);
+  if (has('mystery') || has('nearmiss')) hooks.push(`${icon('gem')} Next spin = jackpot?`);
   const pushy = hooks.length > 0 || has('endless');
-  modal(`<h3>⏰ Time's up!</h3>${hooks.map((h) => `<p>${h}</p>`).join('')}`,
+  modal(`<h3>${icon('clock')} Time's up!</h3>${hooks.map((h) => `<p>${h}</p>`).join('')}`,
     pushy
       ? [{ label: 'ONE more level ▶', cls: 'glow', fn: closeModal }, { label: 'I\'m done', cls: 'tiny', fn: finish }]
-      : [{ label: 'I\'m done ✓', cls: 'mint', fn: finish }, { label: 'One more', cls: 'ghost', fn: closeModal }]);
+      : [{ label: 'I\'m done', cls: 'mint', fn: finish }, { label: 'One more', cls: 'ghost', fn: closeModal }]);
 }
 
 $('#finish').onclick = finish;
@@ -528,17 +536,17 @@ function renderLabel() {
   const p = PERSONAS[S.persona], st = G.stats, { kpi, health } = S.sim;
   const added = ING.filter((i) => has(i.id));
   const [g, , gc, word] = gradeOf(kpi.min);
-  const chef = g === 'E' ? '🤑 Profit Chef' : 'CD'.includes(g) ? '😬 Conflicted Chef' : '🥗 Ethical Chef';
+  const chef = g === 'E' ? 'Profit Chef' : 'CD'.includes(g) ? 'Conflicted Chef' : 'Ethical Chef';
 
   const got = [];
-  if (st.overSec > 0) got.push(['⏰', `+${st.overSec}s`, 'after time was up']);
-  if (st.boxes > 0) got.push([has('nearmiss') ? '🎰' : '🎁', st.boxes, has('nearmiss') ? 'spins you chose' : 'chests you chose to open']);
-  if (st.boxes > 0 && st.near > 0) got.push(['🎰', st.near, 'near misses kept you opening']);
-  if (st.spent > 0) got.push(['💳', '€' + st.spent.toFixed(2), 'spent']);
-  if (st.notifTaps > 0) got.push(['🔔', st.notifTaps, 'pings tapped']);
+  if (st.overSec > 0) got.push(['clock', `+${st.overSec}s`, 'after time was up']);
+  if (st.boxes > 0) got.push([has('nearmiss') ? 'target' : 'gift', st.boxes, has('nearmiss') ? 'spins you chose' : 'chests you chose to open']);
+  if (st.boxes > 0 && st.near > 0) got.push(['target', st.near, 'near misses kept you opening']);
+  if (st.spent > 0) got.push(['coins', '€' + st.spent.toFixed(2), 'spent']);
+  if (st.notifTaps > 0) got.push(['bell-ring', st.notifTaps, 'pings tapped']);
   const hooked = got.length > 0;
 
-  const allBadges = [...BADGES, { id: 'clean', icon: '😇', name: 'Clean kitchen' }, { id: 'hooked', icon: '🪝', name: 'Hooked by your own game' }];
+  const allBadges = [...BADGES, { id: 'clean', icon: 'heart', name: 'Clean kitchen' }, { id: 'hooked', icon: 'anchor', name: 'Hooked by your own game' }];
   if (hooked) S.badges.add('hooked');
 
   const cats = Object.entries(CATS).filter(([c]) => added.some((i) => i.cat === c));
@@ -548,7 +556,7 @@ function renderLabel() {
       <div class="grade-big" style="background:${gc}">${g}</div>
       <b class="grade-word">${word}</b>
       ${hookScoreHtml(kpi.min, true)}
-      <div class="warns">${cats.length ? cats.map(([, c]) => `<div class="warn"><span>${c.icon}</span>${c.label}</div>`).join('') : '<div class="warn ok"><span>✅</span>No hooks</div>'}</div>
+      <div class="warns">${cats.length ? cats.map(([, c]) => `<div class="warn"><span>${icon(c.icon)}</span>${c.label}</div>`).join('') : `<div class="warn ok"><span>${icon('check')}</span>No hooks</div>`}</div>
       <div class="facts two">
         <div><b>${fmtTime(kpi.min)}</b><small>a day in your game</small></div>
         <div><b>${Math.round(kpi.opens)}×</b><small>phone checks</small></div>
@@ -556,18 +564,18 @@ function renderLabel() {
     </div>
     <div class="reveal">
       <div class="duel">
-        <div class="side"><div class="big">🧔</div><b class="rev">€${Math.round(kpi.rev / 1000)}k</b><small>Boss's profit</small></div>
+        <div class="side"><div class="big">${face('boss', 'smug')}</div><b class="rev">€${Math.round(kpi.rev / 1000)}k</b><small>Boss's profit</small></div>
         <div class="vs">VS</div>
-        <div class="side"><div class="big">${p.face}${MOODS.find(([t]) => health > t)[1]}</div><b class="rev">📱 ${fmtTime(kpi.min)}</b><small>${p.name}'s day, gone</small></div>
+        <div class="side"><div class="big">${face(S.persona, moodOf(health))}</div><b class="rev">${icon('phone')} ${fmtTime(kpi.min)}</b><small>${p.name}'s day, gone</small></div>
       </div>
       <span class="chef">${chef}</span>
-      <h2 class="got-title">${hooked ? '🪝 It worked on <u>you</u> too' : added.length ? '🧘 You walked away' : '🥗 Nothing to hook you'}</h2>
+      <h2 class="got-title">${hooked ? 'It worked on <u>you</u> too' : added.length ? 'You walked away' : 'Nothing to hook you'}</h2>
       <div class="stats">
-        ${(hooked ? got : [['👆', st.taps, 'taps'], ['🏁', st.levels, 'levels'], ['👑', st.crownSec ? st.crownSec + 's' : '–', 'to Golden Bubble']]).map(([e, n, l]) => `<div class="stat"><span>${e}</span><b>${n}</b><small>${l}</small></div>`).join('')}
+        ${(hooked ? got : [['pointer', st.taps, 'taps'], ['star', st.levels, 'levels'], ['crown', st.crownSec ? st.crownSec + 's' : '–', 'to Golden Bubble']]).map(([e, n, l]) => `<div class="stat"><span>${icon(e)}</span><b>${n}</b><small>${l}</small></div>`).join('')}
       </div>
-      <h3>🏅 Badges</h3>
-      <div class="badge-row">${allBadges.map((b) => `<span class="bdg ${S.badges.has(b.id) ? '' : 'locked'}" title="${b.name}">${b.icon}<small>${b.name}</small></span>`).join('')}</div>
-      ${added.length ? `<h3>💊 Antidotes</h3><div class="antis">${added.map((i) => `<div class="anti"><span>${i.emoji}</span>${i.antidote}</div>`).join('')}</div>` : ''}
+      <h3>Badges</h3>
+      <div class="badge-row">${allBadges.map((b) => `<span class="bdg ${S.badges.has(b.id) ? '' : 'locked'}" title="${b.name}">${icon(b.icon)}<small>${b.name}</small></span>`).join('')}</div>
+      ${added.length ? `<h3>Antidotes</h3><div class="antis">${added.map((i) => `<div class="anti"><span class="st-${i.stage}">${icon(i.icon)}</span>${i.antidote}</div>`).join('')}</div>` : ''}
       <p><button class="btn mint big" id="to-calm">Disconnect →</button></p>
     </div>`;
   $('#to-calm').onclick = () => {
