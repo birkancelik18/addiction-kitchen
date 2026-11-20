@@ -6,26 +6,40 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- DATA ----------
 // fx = [min/day, opens/day, k€/month, sleep, mood, wallet, friends]  (last four = damage to the tester)
 const ING = [
-  { id: 'juice', emoji: '✨', name: 'Juice', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
+  { id: 'juice', emoji: '✨', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
     fact: 'Big reactions to tiny wins = fake achievement.', antidote: 'Mute it. Try greyscale.', say: '"So satisfying!! 🎉"' },
-  { id: 'bite', emoji: '⏱️', name: 'Bite-size', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
+  { id: 'bite', emoji: '⏱️', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
     fact: 'Tiny tasks → a reward every few seconds.', antidote: 'Pick your number of rounds first.', say: '"Just one more…"' },
-  { id: 'mystery', emoji: '🎁', name: 'Mystery box', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
+  { id: 'mystery', emoji: '🎁', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
     fact: 'Unpredictable rewards spike dopamine the most.', antidote: 'Would you buy it if you saw inside?', say: '"14 chests today! 💎 once!"' },
-  { id: 'nearmiss', emoji: '🎰', name: 'Near miss', power: 12, fx: [8, 2, 3, 3, 8, 6, 0],
+  { id: 'nearmiss', emoji: '🎰', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', power: 12, fx: [8, 2, 3, 3, 8, 6, 0],
     fact: 'Almost winning feels like winning → try again.', antidote: 'Almost = lost. Odds never change.', say: '"SO close! Next time…"' },
-  { id: 'streak', emoji: '🔥', name: 'Streak', power: 11, fx: [6, 4, 0, 9, 5, 0, 3],
+  { id: 'streak', emoji: '🔥', name: 'Daily Streak', term: 'Playing by appointment', cat: 'time', power: 11, fx: [6, 4, 0, 9, 5, 0, 3],
     fact: 'Fear of losing beats the joy of winning.', antidote: 'Break a streak on purpose.', say: '"Can\'t sleep, gotta do my daily 🔥"' },
-  { id: 'notif', emoji: '🔔', name: 'Notifications', power: 10, fx: [8, 9, 0, 11, 5, 0, 4],
+  { id: 'notif', emoji: '🔔', name: 'Ping!', term: 'External trigger', cat: 'time', power: 10, fx: [8, 9, 0, 11, 5, 0, 4],
     fact: 'The app decides when you come back.', antidote: 'Only humans may notify you.', say: '*checks phone 40×*' },
-  { id: 'social', emoji: '👥', name: 'Last seen', power: 12, fx: [10, 5, 1, 5, 12, 2, 9],
+  { id: 'social', emoji: '👥', name: 'Last Seen', term: 'Social pressure (FOMO)', cat: 'social', power: 12, fx: [10, 5, 1, 5, 12, 2, 9],
     fact: 'Friends online, you falling behind = FOMO.', antidote: 'Hide your "last seen".', say: '"Sara beat me AGAIN 😤"' },
-  { id: 'endless', emoji: '♾️', name: 'Endless', power: 14, fx: [20, 1, 0, 15, 6, 0, 9],
+  { id: 'endless', emoji: '♾️', name: 'Bottomless Bowl', term: 'No stopping cues', cat: 'time', power: 14, fx: [20, 1, 0, 15, 6, 0, 9],
     fact: 'No stopping cue → no moment to stop.', antidote: 'Set your own timer.', say: '"Wait… it\'s 2 AM?"' },
-  { id: 'energy', emoji: '⚡', name: 'Energy & gems', power: 9, fx: [0, 4, 9, 3, 6, 18, 0],
+  { id: 'energy', emoji: '⚡', name: 'Pay to Skip', term: 'Energy & gems', cat: 'money', power: 9, fx: [0, 4, 9, 3, 6, 18, 0],
     fact: 'Create frustration, then sell the cure.', antidote: '€0.99/day = €361/year.', say: '"Just €0.99… again 💳"' },
 ];
 const MAX_POWER = ING.reduce((s, i) => s + i.power, 0);
+// Families from Zagal et al.'s dark game design patterns (time, money, social) plus the later "psychological" group.
+const CATS = {
+  time:   { icon: '⏰', label: 'Steals time' },
+  money:  { icon: '💰', label: 'Costs money' },
+  social: { icon: '👥', label: 'Social pressure' },
+  mind:   { icon: '🧠', label: 'Mind tricks' },
+};
+// Nutri-Score-style grade: one letter and one colour beat a detailed table for quick understanding.
+const GRADES = [['A', 15, '#038141', 'Healthy'], ['B', 35, '#85bb2f', 'Mild'], ['C', 55, '#fecb02', 'Sticky'], ['D', 75, '#ee8100', 'Addictive'], ['E', 101, '#e63e11', 'Very addictive']];
+const gradeOf = (hook) => GRADES.find(([, max]) => hook < max);
+function hookScoreHtml(hook, big) {
+  const [g] = gradeOf(hook);
+  return `<div class="hookscore ${big ? 'big' : ''}"><small>HOOK-SCORE</small><div class="letters">${GRADES.map(([l, , c]) => `<span class="${l === g ? 'on' : ''}" style="background:${c}">${l}</span>`).join('')}</div></div>`;
+}
 
 const PERSONAS = {
   leo:  { name: 'Leo',  age: 9,  face: '👦', tag: 'Mum\'s tablet', sens: { juice: 1.6, mystery: 1.5, energy: 1.4, nearmiss: 1.2, social: 0.6, notif: 0.8 } },
@@ -74,7 +88,6 @@ function simulate() {
   const health = Math.round(BARS.reduce((s, [k]) => s + life[k], 0) / BARS.length);
   return { kpi, life, hook, health };
 }
-const starsFor = (hook) => (hook >= 85 ? 3 : hook >= 55 ? 2 : hook >= 25 ? 1 : 0);
 
 // ---------- INTRO ----------
 for (const [key, p] of Object.entries(PERSONAS)) {
@@ -97,7 +110,7 @@ function setupKitchen() {
   $('#bars').innerHTML = BARS.map(([k, icon]) =>
     `<div class="bar" id="bar-${k}"><span class="bi">${icon}</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="bn">100</span></div>`).join('');
   $('#pantry').innerHTML = ING.map((i) =>
-    `<div class="ing" data-id="${i.id}" title="${i.fact}"><span class="ie">${i.emoji}</span><span class="in">${i.name}</span><span class="spice">${'🌶️'.repeat(Math.ceil(i.power / 6))}</span></div>`).join('');
+    `<div class="ing cat-${i.cat}" data-id="${i.id}" title="${i.fact}"><span class="ic">${CATS[i.cat].icon}</span><span class="ie">${i.emoji}</span><span class="in">${i.name}</span><span class="it">${i.term}</span></div>`).join('');
   document.querySelectorAll('.ing').forEach(makeDraggable);
   $('#stage').appendChild($('#phone-tpl').content.cloneNode(true));
   $('#bubble').onclick = tap;
@@ -174,11 +187,10 @@ function refresh(hurt, before) {
   countTo('#k-min', kpi.min, (v) => Math.round(v));
   countTo('#k-opens', kpi.opens, (v) => Math.round(v));
   countTo('#k-rev', kpi.rev, (v) => '€' + Math.round(v / 100) / 10 + 'k');
-  $('#boss-meter').style.width = hook + '%';
-  $('#stars').textContent = '★'.repeat(starsFor(hook)) + '☆'.repeat(3 - starsFor(hook));
-  $('#health-meter').style.width = health + '%';
-  $('#health-meter').style.background = color(health);
-  $('#health-n').textContent = health;
+  const prev = $('#hook-score').dataset.g, [g, , , word] = gradeOf(hook);
+  $('#hook-score').innerHTML = hookScoreHtml(hook) + `<b class="gword">${word}</b>`;
+  $('#hook-score').dataset.g = g;
+  if (prev && prev !== g) restart($('#hook-score'), 'pop');
   $('#t-mood').textContent = MOODS.find(([t]) => health > t)[1];
   $('#t-face').style.filter = `grayscale(${1 - health / 100})`;
   for (const b of BADGES) if (!S.badges.has(b.id) && b.test()) { S.badges.add(b.id); setTimeout(() => badgePop(b), 900); }
@@ -210,7 +222,7 @@ function potBubbles() {
 let factT;
 function showFact(i) {
   const f = $('#fact');
-  f.innerHTML = `<span class="fe">${i.emoji}</span><div><b>${i.name}</b><br>🧠 ${i.fact}</div>`;
+  f.innerHTML = `<span class="fe">${i.emoji}</span><div><b>${i.name}</b> <small class="term">${CATS[i.cat].icon} ${i.term}</small><br>${i.fact}</div>`;
   f.classList.remove('hidden'); restart(f, 'in');
   clearTimeout(factT); factT = setTimeout(() => f.classList.add('hidden'), 3800);
 }
@@ -403,6 +415,7 @@ function startTaste() {
   for (const k in G.stats) G.stats[k] = 0;
   closeModal();
   $('#taste-stage').appendChild($('#phone'));
+  $('#taste-score').innerHTML = hookScoreHtml(S.sim.hook);
   $('#taste-ings').innerHTML = ING.map((i) => `<span class="chip ${has(i.id) ? '' : 'off'}">${i.emoji} ${i.name}</span>`).join('');
   renderGame();
   show('taste');
@@ -455,16 +468,14 @@ function finish() {
 
 // ---------- NUTRITION LABEL ----------
 function renderLabel() {
-  const p = PERSONAS[S.persona], st = G.stats, { kpi, life, hook, health } = S.sim;
+  const p = PERSONAS[S.persona], st = G.stats, { kpi, hook, health } = S.sim;
   const added = ING.filter((i) => has(i.id));
-  const total = added.reduce((s, i) => s + i.power, 0) || 1;
-  const stars = starsFor(hook);
   const chef = added.length >= 7 ? '🤑 Profit Chef' : added.length >= 3 ? '😬 Conflicted Chef' : '🥗 Ethical Chef';
 
   const got = [];
   if (st.overSec > 0) got.push(['⏰', `+${st.overSec}s`, 'after time was up']);
-  if (st.boxes > 0) got.push(['🎁', st.boxes, 'chests opened']);
-  if (st.near > 0) got.push(['🎰', st.near, 'near misses']);
+  if (st.boxes > 0) got.push(['🎁', st.boxes, st.boxes > 1 ? 'chests opened' : 'chest opened']);
+  if (st.near > 0) got.push(['🎰', st.near, st.near > 1 ? 'near misses' : 'near miss']);
   if (st.spent > 0) got.push(['💳', '€' + st.spent.toFixed(2), 'spent']);
   if (st.notifTaps > 0) got.push(['🔔', st.notifTaps, 'pings tapped']);
   const hooked = got.length > 0;
@@ -472,27 +483,23 @@ function renderLabel() {
   const allBadges = [...BADGES, { id: 'clean', icon: '😇', name: 'Clean kitchen' }, { id: 'hooked', icon: '🪝', name: 'Hooked by your own game' }];
   if (hooked) S.badges.add('hooked');
 
-  const rows = added.map((i) => {
-    const pc = Math.round(100 * i.power / total);
-    return `<div class="r"><span>${i.emoji} ${i.name}</span><b>${pc}%</b></div><div class="nmeter" style="width:${pc}%"></div>`;
-  }).join('') || '<div class="r"><span>No hooks</span><b>0%</b></div>';
+  const [g, , gc, word] = gradeOf(hook);
+  const cats = Object.entries(CATS).filter(([c]) => added.some((i) => i.cat === c));
 
   $('#label-content').innerHTML = `
-    <div class="nutri">
-      <h2>Nutrition Facts</h2>
-      <div class="sub">1 serving = 1 day of ${p.name}'s life</div>
-      <div class="r thick"><b>Dopamine hooks</b><b>${hook}%</b></div>
-      <div class="r"><span>Time in app</span><b>${Math.round(kpi.min)} min</b></div>
-      <div class="r"><span>Phone checks</span><b>${Math.round(kpi.opens)}×</b></div>
-      <div class="r thick"><span>Revenue</span><b>€${Math.round(kpi.rev).toLocaleString()}/mo</b></div>
-      ${rows}
-      <div class="r thick"></div>
-      ${BARS.map(([k, icon]) => `<div class="r"><span>${icon} ${k}</span><b>${Math.round(life[k])}%</b></div>`).join('')}
-      <div class="foot">May cause "just one more".</div>
+    <div class="verdict-card">
+      <div class="grade-big" style="background:${gc}">${g}</div>
+      <b class="grade-word">${word}</b>
+      ${hookScoreHtml(hook, true)}
+      <div class="warns">${cats.length ? cats.map(([, c]) => `<div class="warn"><span>${c.icon}</span>${c.label}</div>`).join('') : '<div class="warn ok"><span>✅</span>No hooks</div>'}</div>
+      <div class="facts two">
+        <div><b>${Math.round(kpi.min)}</b><small>min/day</small></div>
+        <div><b>${Math.round(kpi.opens)}×</b><small>phone checks</small></div>
+      </div>
     </div>
     <div class="reveal">
       <div class="duel">
-        <div class="side"><div class="big">🧔</div><div class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</div><small>Boss</small></div>
+        <div class="side"><div class="big">🧔</div><b class="rev">€${Math.round(kpi.rev / 1000)}k</b><small>Boss's profit</small></div>
         <div class="vs">VS</div>
         <div class="side"><div class="big">${p.face}${MOODS.find(([t]) => health > t)[1]}</div><div class="hp"><i style="width:${health}%;background:${color(health)}"></i></div><small>${p.name} ❤️ ${health}</small></div>
       </div>

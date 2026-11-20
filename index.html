@@ -25,15 +25,13 @@
 <section id="kitchen" class="screen">
   <header class="topbar">
     <div class="logo">🍳 DopaMine Studios</div>
-    <div class="meters">
-      <div class="meter"><span>🤑</span><div class="meter-track"><i id="boss-meter"></i></div><b id="stars">☆☆☆</b></div>
-      <div class="meter"><span>❤️</span><div class="meter-track"><i id="health-meter" class="health"></i></div><b id="health-n">100</b></div>
-    </div>
+    <div id="hook-score" class="hs-wrap"></div>
     <div class="boss"><span class="boss-face">🧔</span><span id="boss-say" class="bubble-say">Make it sticky!</span></div>
   </header>
   <main class="grid">
     <div class="panel" id="recipe">
       <h4>Pantry: drag into the pot</h4>
+      <div class="legend"><span class="cat-time">⏰ Time</span><span class="cat-money">💰 Money</span><span class="cat-social">👥 Social</span><span class="cat-mind">🧠 Mind</span></div>
       <div id="pantry" class="pantry"></div>
       <div id="pot" class="pot-zone"><div id="pot-items" class="pot-items"></div><div class="pot-emoji">🍲</div></div>
       <div id="badges" class="badges"></div>
@@ -65,6 +63,7 @@
   <main class="taste-main">
     <div id="taste-stage" class="stage"></div>
     <aside class="panel taste-side">
+      <div id="taste-score"></div>
       <h4>Your recipe</h4>
       <div id="taste-ings" class="chips"></div>
       <p class="hint">⏱️ 60s · stop anytime</p>
