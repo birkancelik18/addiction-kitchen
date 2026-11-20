@@ -6,9 +6,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- DATA ----------
 // fx = [min/day, opens/day, k€/month, sleep, mood, wallet, friends]  (last four = damage to the tester)
 const ING = [
-  { id: 'juice', emoji: '✨', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', stage: 'action', does: 'Combos up to ×5, confetti, sounds', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
+  { id: 'juice', emoji: '✨', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', stage: 'action', does: 'Fast taps build combos up to ×5', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
     fact: 'Big reactions to tiny wins = fake achievement.', antidote: 'Mute it. Try greyscale.', say: '"So satisfying!! 🎉"' },
-  { id: 'bite', emoji: '⏱️', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels: 20 pops → 6 pops', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
+  { id: 'bite', emoji: '⏱️', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels: 40 taps → 8 taps', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
     fact: 'Tiny tasks → a reward every few seconds.', antidote: 'Pick your number of rounds first.', say: '"Just one more…"' },
   { id: 'mystery', emoji: '🎁', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A random chest after every level', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
     fact: 'Unpredictable rewards spike dopamine the most.', antidote: 'Would you buy it if you saw inside?', say: '"14 chests today! 💎 once!"' },
@@ -125,6 +125,7 @@ function setupKitchen() {
       `<div class="ing" data-id="${i.id}" title="📱 ${i.does}"><span class="ie">${i.emoji}</span><span class="in">${i.name}</span><span class="it">${i.term}</span></div>`).join('')}</div></div>`).join('');
   document.querySelectorAll('.ing').forEach(makeDraggable);
   $('#stage').appendChild($('#phone-tpl').content.cloneNode(true));
+  $('#bubble').onclick = tap;
   $('#serve').onclick = startTaste;
   say(`Get ${p.name} to an E! One trick per stage.`);
   refresh(false);
@@ -269,26 +270,7 @@ function bigConfetti() {
 function say(t) { const b = $('#boss-say'); b.textContent = t; restart(b, 'pop'); }
 
 // ---------- THE GAME (inside the phone) ----------
-const target = () => (has('bite') ? 6 : 20);
-
-// Bubbles float up; pop them before they escape. Action ingredients change speed, looks and rewards.
-function spawnLoop() {
-  setTimeout(spawnLoop, has('juice') ? 650 : 1000);
-  const field = $('#field');
-  if (!field || !field.offsetParent || G.busy || !$('#g-modal').classList.contains('hidden')) return;
-  if (field.querySelectorAll('.bub').length >= 7) return;
-  const b = document.createElement('button');
-  const size = has('juice') ? 54 + Math.random() * 22 : 46;
-  b.className = 'bub'; b.setAttribute('aria-label', 'Pop');
-  b.style.width = b.style.height = size + 'px';
-  b.style.left = Math.random() * (field.clientWidth - size) + 'px';
-  b.style.setProperty('--hue', Math.floor(Math.random() * 360));
-  b.style.animationDuration = (has('juice') ? 3.6 : 5) + Math.random() + 's';
-  b.onpointerdown = (e) => { e.preventDefault(); pop(b, e); };
-  b.onanimationend = () => { b.remove(); G.combo = 0; renderCombo(); }; // escaped: combo broken
-  field.appendChild(b);
-}
-setTimeout(spawnLoop, 500);
+const target = () => (has('bite') ? 8 : 40);
 const COIN_GOAL = 100;
 function unlockCrown() {
   G.crown = true;
@@ -304,8 +286,7 @@ function renderGame() {
   $('#screen-in').classList.toggle('juicy', has('juice'));
   $('#g-coins').textContent = `🪙 ${G.coins}/${COIN_GOAL} 👑`;
   if (G.coins >= COIN_GOAL && !G.crown) unlockCrown();
-  $('#field').classList.toggle('gold', !!G.crown);
-  $('#field').style.setProperty('--fh', $('#field').clientHeight + 'px');
+  $('#bubble').textContent = G.crown ? '👑' : has('juice') ? '🫧' : 'tap';
   $('#g-gems').textContent = '💎 ' + G.gems;
   $('#g-energy').textContent = has('energy') ? '⚡'.repeat(G.energy) + '·'.repeat(3 - G.energy) : '';
   $('#g-streak').classList.toggle('hidden', !has('streak'));
@@ -314,42 +295,25 @@ function renderGame() {
   $('#g-prog').style.width = (100 * G.prog / target()) + '%';
 }
 
-function pop(b, e) {
+function tap(e) {
   if (G.busy) return;
   if (has('energy') && G.energy <= 0) return outOfEnergy();
+  // Sugar Rush: fast tapping builds a combo; every 8 quick taps adds +1 coin per tap (max ×5)
   const now = Date.now();
-  G.combo = now - (G.lastPop || 0) < 1000 ? (G.combo || 0) + 1 : 1;
-  G.lastPop = now;
-  const mult = has('juice') ? Math.min(G.combo, 5) : 1;
+  G.combo = now - (G.lastTap || 0) < 450 ? (G.combo || 0) + 1 : 0;
+  G.lastTap = now;
+  const mult = has('juice') ? Math.min(1 + Math.floor(G.combo / 8), 5) : 1;
   G.coins += mult; G.prog++; G.stats.taps++;
-  b.classList.add('popped'); b.onanimationend = null; setTimeout(() => b.remove(), 200);
   if (has('juice')) {
-    beep(400 + 120 * Math.min(G.combo, 8), 0.08);
-    floaty('+' + mult, e); sparksAt(e, 6 + mult * 2);
-    if (G.combo >= 3) shake();
-  } else beep(300, 0.03, 'sine');
-  renderCombo();
+    beep(300 + 500 * G.prog / target(), 0.07);
+    restart($('#bubble'), 'squish');
+    floaty('+' + mult, e); if (Math.random() < 0.4) burst(4);
+    const c = $('#g-combo');
+    c.textContent = mult > 1 ? `COMBO ×${mult}` : '';
+    if (mult > 1 && G.combo % 8 === 0) { restart(c, 'pop'); shake(); }
+  }
   renderGame();
   if (G.prog >= target()) levelDone();
-}
-
-function renderCombo() {
-  const c = $('#g-combo');
-  if (!c) return;
-  const on = has('juice') && G.combo >= 2;
-  c.textContent = on ? `COMBO ×${Math.min(G.combo, 5)}` : '';
-  if (on) restart(c, 'pop');
-}
-function sparksAt(e, n) {
-  const scr = $('#screen-in'), r = scr.getBoundingClientRect();
-  const colors = ['#ffd84a', '#ff4fa0', '#8be9ff', '#7dff9a', '#fff'];
-  for (let i = 0; i < n; i++) {
-    const s = document.createElement('div'); s.className = 'spark';
-    s.style.left = e.clientX - r.left + 'px'; s.style.top = e.clientY - r.top + 'px'; s.style.background = pick(colors);
-    s.style.setProperty('--dx', (Math.random() - 0.5) * 160 + 'px');
-    s.style.setProperty('--dy', (Math.random() - 0.5) * 160 + 'px');
-    scr.appendChild(s); setTimeout(() => s.remove(), 800);
-  }
 }
 
 function levelDone() {
@@ -492,7 +456,6 @@ function startTaste() {
   say(S.added.size ? 'Taste time 😋' : 'An EMPTY pot?! 😡');
   if (S.added.size <= 2) S.badges.add('clean');
   Object.assign(G, { coins: 0, gems: 0, level: 1, prog: 0, energy: 3, busy: false, taste: true, timeUp: false, warned: false, crown: false, combo: 0 });
-  document.querySelectorAll('.bub').forEach((b) => b.remove());
   for (const k in G.stats) G.stats[k] = 0;
   closeModal();
   $('#taste-stage').appendChild($('#phone'));
@@ -587,7 +550,7 @@ function renderLabel() {
       <span class="chef">${chef}</span>
       <h2 class="got-title">${hooked ? '🪝 It worked on <u>you</u> too' : added.length ? '🧘 You walked away' : '🥗 Nothing to hook you'}</h2>
       <div class="stats">
-        ${(hooked ? got : [['🫧', st.taps, 'bubbles popped'], ['🏁', st.levels, 'levels'], ['👑', st.crownSec ? st.crownSec + 's' : '–', 'to Golden Bubble']]).map(([e, n, l]) => `<div class="stat"><span>${e}</span><b>${n}</b><small>${l}</small></div>`).join('')}
+        ${(hooked ? got : [['👆', st.taps, 'taps'], ['🏁', st.levels, 'levels'], ['👑', st.crownSec ? st.crownSec + 's' : '–', 'to Golden Bubble']]).map(([e, n, l]) => `<div class="stat"><span>${e}</span><b>${n}</b><small>${l}</small></div>`).join('')}
       </div>
       <h3>🏅 Badges</h3>
       <div class="badge-row">${allBadges.map((b) => `<span class="bdg ${S.badges.has(b.id) ? '' : 'locked'}" title="${b.name}">${b.icon}<small>${b.name}</small></span>`).join('')}</div>

@@ -110,7 +110,21 @@ h4 { color: var(--muted); text-transform: uppercase; font-size: .75rem; letter-s
 .level { text-align: center; font-weight: 600; }
 .prog { height: 10px; background: rgba(255,255,255,.25); border-radius: 99px; overflow: hidden; margin-top: 4px; }
 .prog i { display: block; height: 100%; width: 0; background: #fff; border-radius: 99px; transition: width .15s; }
-.juicy .floaty { position: absolute; pointer-events: none; font-weight: 700; font-size: 1.4rem; animation: floatUp .8s ease-out forwards; text-shadow: 0 2px 6px rgba(0,0,0,.4); z-index: 3; }
+.tapper {
+  margin: auto; width: 170px; height: 170px; border-radius: 50%; border: 0; cursor: pointer;
+  font: inherit; font-size: 1.1rem; color: #555; background: #d8d8d8; transition: transform .06s;
+}
+.tapper:active { transform: scale(.95); }
+.juicy .tapper {
+  font-size: 4.5rem; color: #fff;
+  background: radial-gradient(circle at 30% 30%, #fff 0 8%, #8be9ff 9%, #3a7bff 60%, #2c3bd6);
+  box-shadow: 0 0 40px #8be9ff, inset 0 -10px 20px rgba(0,0,0,.25);
+  animation: float 2.4s ease-in-out infinite;
+}
+.juicy .tapper.squish { animation: squish .18s; }
+@keyframes float { 50% { transform: translateY(-8px); } }
+@keyframes squish { 40% { transform: scale(1.18, .82); } }
+.floaty { position: absolute; pointer-events: none; font-weight: 700; font-size: 1.4rem; animation: floatUp .8s ease-out forwards; text-shadow: 0 2px 6px rgba(0,0,0,.4); z-index: 3; }
 @keyframes floatUp { to { transform: translateY(-70px) scale(1.3); opacity: 0; } }
 .spark { position: absolute; width: 10px; height: 10px; border-radius: 3px; pointer-events: none; animation: spark .8s ease-out forwards; z-index: 3; }
 @keyframes spark { to { transform: translate(var(--dx), var(--dy)) rotate(540deg); opacity: 0; } }
@@ -174,7 +188,8 @@ h4 { color: var(--muted); text-transform: uppercase; font-size: .75rem; letter-s
 /* SMALL SCREENS */
 @media (max-width: 600px) {
   .phone { width: min(330px, 94vw); height: min(640px, 82vh); border-radius: 38px; }
-    .topbar { padding: 10px 12px; gap: 10px; }
+  .tapper { width: 140px; height: 140px; }
+  .topbar { padding: 10px 12px; gap: 10px; }
     .boss { max-width: 100%; }
   .grid, .taste-main { padding: 12px; gap: 14px; }
   .label-wrap { padding: 18px 12px; }
@@ -328,20 +343,6 @@ h4 { color: var(--muted); text-transform: uppercase; font-size: .75rem; letter-s
 .pot-zone.closed .loop-msg { display: block; animation: pop .4s; }
 .pot-zone.closed .arrow { color: var(--tomato); }
 
-/* ---- BUBBLE FIELD ---- */
-.field { position: relative; flex: 1; overflow: hidden; border-radius: 18px; background: rgba(0,0,0,.12); touch-action: none; }
-.field-hint { position: absolute; inset: auto 0 12px; text-align: center; font-size: .8rem; opacity: .5; pointer-events: none; }
-.bub {
-  position: absolute; bottom: -80px; border: 0; padding: 0; border-radius: 50%; cursor: pointer;
-  background: radial-gradient(circle at 30% 30%, #fff 0 10%, #e4e4e4 11%, #bdbdbd); box-shadow: inset 0 -4px 8px rgba(0,0,0,.15);
-  animation: bubUp linear forwards;
-}
-@keyframes bubUp { to { transform: translateY(calc(-1 * var(--fh, 520px) - 100px)); } }
-.juicy .bub {
-  background: radial-gradient(circle at 30% 30%, #fff 0 9%, hsl(var(--hue) 100% 75%) 10%, hsl(var(--hue) 90% 55%) 65%, hsl(var(--hue) 80% 40%));
-  box-shadow: 0 0 18px hsl(var(--hue) 100% 70%), inset 0 -6px 12px rgba(0,0,0,.25);
-}
-.field.gold .bub { background: radial-gradient(circle at 30% 30%, #fff 0 9%, #ffe680 10%, #f5b800 70%, #b07d00); box-shadow: 0 0 20px #ffd84a; }
-.bub.popped { animation-play-state: paused; scale: 1.6; opacity: 0; transition: scale .2s ease-out, opacity .2s; pointer-events: none; }
-.combo { position: absolute; top: 8px; left: 0; right: 0; text-align: center; font-weight: 800; font-size: 1.5rem; color: #fff; text-shadow: 0 2px 0 #ff4fa0, 0 0 16px #ffd84a; z-index: 2; pointer-events: none; }
+.combo { text-align: center; font-weight: 800; font-size: 1.5rem; min-height: 1.6em; color: #fff; text-shadow: 0 2px 0 #ff4fa0, 0 0 16px #ffd84a; }
+.combo.pop { animation: pop .35s; }
 .fact .does { margin-top: 4px; color: #8be9ff; font-weight: 600; }
