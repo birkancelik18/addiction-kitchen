@@ -203,6 +203,7 @@ h4 { color: var(--muted); text-transform: uppercase; font-size: .75rem; letter-s
   cursor: grab; touch-action: none; user-select: none; transition: transform .15s, opacity .2s, border-color .2s;
   display: flex; flex-direction: column; align-items: center; gap: 2px;
 }
+.ing, .ing * { -webkit-user-drag: none; }
 .ing:hover { transform: translateY(-3px) rotate(-2deg); border-color: var(--tomato); }
 .ing .ie { font-size: 1.7rem; }
 .ing .in { font-size: .8rem; font-weight: 600; }

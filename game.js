@@ -12,7 +12,7 @@ const ING = [
     fact: 'Tiny tasks → a reward every few seconds.', antidote: 'Pick your number of rounds first.', say: '"Just one more…"' },
   { id: 'mystery', emoji: '🎁', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A random chest after every level', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
     fact: 'Unpredictable rewards spike dopamine the most.', antidote: 'Would you buy it if you saw inside?', say: '"14 chests today! 💎 once!"' },
-  { id: 'nearmiss', emoji: '🎰', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', stage: 'reward', does: 'Losing chests show 💎💎🍒', power: 12, fx: [8, 2, 3, 3, 8, 6, 0],
+  { id: 'nearmiss', emoji: '🎰', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', stage: 'reward', does: 'A spin after every level that almost wins', power: 12, fx: [8, 2, 3, 3, 8, 6, 0],
     fact: 'Almost winning feels like winning → try again.', antidote: 'Almost = lost. Odds never change.', say: '"SO close! Next time…"' },
   { id: 'streak', emoji: '🔥', name: 'Daily Streak', term: 'Playing by appointment', cat: 'time', stage: 'invest', does: 'A streak you must not break', power: 11, fx: [6, 4, 0, 9, 5, 0, 3],
     fact: 'Fear of losing beats the joy of winning.', antidote: 'Break a streak on purpose.', say: '"Can\'t sleep, gotta do my daily 🔥"' },
@@ -122,7 +122,7 @@ function setupKitchen() {
     `<div class="bar" id="bar-${k}"><span class="bi">${icon}</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="bn">100</span></div>`).join('');
   $('#pantry').innerHTML = STAGES.map((st) => `<div class="stage-row st-${st.id}"><div class="stage-lbl">${st.icon} ${st.name}<small>${st.hint}</small></div><div class="stage-cards">${
     ING.filter((i) => i.stage === st.id).map((i) =>
-      `<div class="ing" data-id="${i.id}" title="📱 ${i.does}"><span class="ie">${i.emoji}</span><span class="in">${i.name}</span><span class="it">${i.term}</span></div>`).join('')}</div></div>`).join('');
+      `<div class="ing" data-id="${i.id}" title="📱 ${i.does.replaceAll('"', '&quot;')}"><span class="ie">${i.emoji}</span><span class="in">${i.name}</span><span class="it">${i.term}</span></div>`).join('')}</div></div>`).join('');
   document.querySelectorAll('.ing').forEach(makeDraggable);
   $('#stage').appendChild($('#phone-tpl').content.cloneNode(true));
   $('#bubble').onclick = tap;
@@ -132,30 +132,44 @@ function setupKitchen() {
   renderGame();
 }
 
+// One drag at a time. The pointer is captured by the pressed card, so moves and the release always
+// reach it; a cancelled or lost release just ends the drag and adds nothing.
+let drag = null;
+function endDrag() {
+  if (!drag) return;
+  drag.ghost?.remove();
+  $('#pot').classList.remove('hover');
+  drag = null;
+}
+const overPot = (e) => { const r = $('#pot').getBoundingClientRect(); return e.clientX > r.left && e.clientX < r.right && e.clientY > r.top && e.clientY < r.bottom; };
+
 function makeDraggable(el) {
   const id = el.dataset.id;
   el.tabIndex = 0;
   el.onkeydown = (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(id); } };
   el.onpointerdown = (e) => {
     e.preventDefault();
-    const sx = e.clientX, sy = e.clientY;
-    let ghost = null;
-    const overPot = (ev) => { const r = $('#pot').getBoundingClientRect(); return ev.clientX > r.left && ev.clientX < r.right && ev.clientY > r.top && ev.clientY < r.bottom; };
-    const move = (ev) => {
-      if (!ghost && Math.hypot(ev.clientX - sx, ev.clientY - sy) > 6) {
-        ghost = document.createElement('div'); ghost.className = 'ghost'; ghost.textContent = ING.find((i) => i.id === id).emoji;
-        document.body.appendChild(ghost);
-      }
-      if (ghost) { ghost.style.left = ev.clientX + 'px'; ghost.style.top = ev.clientY + 'px'; $('#pot').classList.toggle('hover', overPot(ev)); }
-    };
-    const up = (ev) => {
-      removeEventListener('pointermove', move); removeEventListener('pointerup', up);
-      $('#pot').classList.remove('hover');
-      if (ghost) { ghost.remove(); if (overPot(ev) && !has(id)) toggle(id); }
-      else toggle(id); // plain tap also works (touch / accessibility)
-    };
-    addEventListener('pointermove', move); addEventListener('pointerup', up);
+    endDrag();
+    try { el.setPointerCapture(e.pointerId); } catch (_) { /* synthetic or already-ended pointer */ }
+    drag = { id, sx: e.clientX, sy: e.clientY, ghost: null };
   };
+  el.onpointermove = (e) => {
+    if (drag?.id !== id) return;
+    if (!drag.ghost && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) {
+      drag.ghost = document.createElement('div'); drag.ghost.className = 'ghost';
+      drag.ghost.textContent = ING.find((i) => i.id === id).emoji;
+      document.body.appendChild(drag.ghost);
+    }
+    if (drag.ghost) { drag.ghost.style.left = e.clientX + 'px'; drag.ghost.style.top = e.clientY + 'px'; $('#pot').classList.toggle('hover', overPot(e)); }
+  };
+  el.onpointerup = (e) => {
+    if (drag?.id !== id) return;
+    const dragged = !!drag.ghost;
+    endDrag();
+    if (!dragged) toggle(id); // plain tap toggles in/out
+    else if (overPot(e) && !has(id)) toggle(id); // dropped in the pot adds
+  };
+  el.onpointercancel = endDrag;
 }
 
 function toggle(id) {
@@ -288,6 +302,7 @@ function renderGame() {
   if (G.coins >= COIN_GOAL && !G.crown) unlockCrown();
   $('#bubble').textContent = G.crown ? '👑' : has('juice') ? '🫧' : 'tap';
   $('#g-gems').textContent = '💎 ' + G.gems;
+  $('#g-gems').classList.toggle('hidden', !has('mystery') && !has('nearmiss') && !has('energy'));
   $('#g-energy').textContent = has('energy') ? '⚡'.repeat(G.energy) + '·'.repeat(3 - G.energy) : '';
   $('#g-streak').classList.toggle('hidden', !has('streak'));
   $('#g-social').classList.toggle('hidden', !has('social'));
@@ -322,7 +337,7 @@ function levelDone() {
   if (has('energy')) G.energy = Math.max(0, G.energy - 1);
   if (has('juice')) { burst(30); shake(); fanfare(); }
   const next = () => { G.busy = false; closeModal(); renderGame(); if (G.taste && G.timeUp) timeUpModal(); };
-  if (has('mystery')) chest(() => afterLevel(next));
+  if (has('mystery') || has('nearmiss')) chest(() => afterLevel(next));
   else { G.coins += 10; renderGame(); afterLevel(next); }
 }
 
@@ -332,7 +347,7 @@ function afterLevel(next) {
     let t;
     modal(`<h3>Level ${G.level} in…</h3><div class="big-n" id="cd">${n}</div>`,
       [{ label: 'stop playing', cls: 'tiny', fn: () => { clearInterval(t); if (G.taste) { G.busy = false; finish(); } else next(); } }]);
-    t = setInterval(() => { n--; if (n <= 0) { clearInterval(t); next(); } else $('#cd').textContent = n; }, 600);
+    t = setInterval(() => { n--; if (n <= 0 || !$('#cd')) { clearInterval(t); next(); } else $('#cd').textContent = n; }, 600);
   } else {
     modal('<h3>✅ Level done!</h3><p>+10 🪙<br><small>Good moment for a break 🙂</small></p>', [{ label: 'Next level', fn: next }]);
   }
@@ -340,8 +355,9 @@ function afterLevel(next) {
 
 const SYMS = ['🍒', '🍋', '⭐', '🔔', '💎'];
 function chest(done) {
-  modal('<h3>🎁 Mystery chest!</h3><div class="chest" id="chest">🎁</div><p><small>Could be a 💎 jackpot…</small></p>',
-    [{ label: 'Open it 🎁', cls: 'glow', fn: () => open() }, { label: 'No thanks', cls: 'tiny', fn: done }]);
+  const icon = has('nearmiss') ? '🎰' : '🎁';
+  modal(`<h3>${icon} ${has('nearmiss') ? 'Jackpot spin!' : 'Mystery chest!'}</h3><div class="chest" id="chest">${icon}</div><p><small>Could be a 💎 jackpot…</small></p>`,
+    [{ label: has('nearmiss') ? 'Spin 🎰' : 'Open it 🎁', cls: 'glow', fn: () => open() }, { label: 'No thanks', cls: 'tiny', fn: done }]);
   const open = () => {
     G.stats.boxes++;
     const r = Math.random();
@@ -390,7 +406,12 @@ setInterval(() => { if (has('notif')) notify(); }, 9000);
 
 function notify() {
   if (!$('#g-toasts')) return;
-  const msgs = ['🎁 Free chest ready!', '⚡ Energy full! Come back!', '😢 We miss you! 🎁', '🔥 Streak in danger!', '🏆 Someone beat you!'];
+  // Only mention what is really in this game.
+  const msgs = ['😢 We miss you! Come back', '👀 You haven\'t played in a while'];
+  if (has('mystery') || has('nearmiss')) msgs.push('🎁 Free spin ready!');
+  if (has('energy')) msgs.push('⚡ Energy full! Come back!');
+  if (has('streak')) msgs.push('🔥 Streak in danger!');
+  if (has('social')) msgs.push('🏆 Sara beat your score!');
   const t = document.createElement('div'); t.className = 'toast';
   t.innerHTML = `<span>${pick(msgs)}</span><b>Open</b>`;
   t.onclick = () => { G.stats.notifTaps++; G.coins += 3; renderGame(); t.remove(); if (has('juice')) beep(880, 0.08); };
@@ -492,7 +513,7 @@ function timeUpModal() {
   const hooks = [];
   if (has('streak')) hooks.push('🔥 Keep your streak!');
   if (has('social')) hooks.push('🏆 Sara is 1 level ahead…');
-  if (has('mystery')) hooks.push('🎁 Next chest = jackpot?');
+  if (has('mystery') || has('nearmiss')) hooks.push('💎 Next spin = jackpot?');
   const pushy = hooks.length > 0 || has('endless');
   modal(`<h3>⏰ Time's up!</h3>${hooks.map((h) => `<p>${h}</p>`).join('')}`,
     pushy
@@ -519,7 +540,7 @@ function renderLabel() {
 
   const got = [];
   if (st.overSec > 0) got.push(['⏰', `+${st.overSec}s`, 'after time was up']);
-  if (st.boxes > 0) got.push(['🎁', st.boxes, st.boxes > 1 ? 'chests you chose to open' : 'chest you chose to open']);
+  if (st.boxes > 0) got.push([has('nearmiss') ? '🎰' : '🎁', st.boxes, has('nearmiss') ? 'spins you chose' : 'chests you chose to open']);
   if (st.boxes > 0 && st.near > 0) got.push(['🎰', st.near, 'near misses kept you opening']);
   if (st.spent > 0) got.push(['💳', '€' + st.spent.toFixed(2), 'spent']);
   if (st.notifTaps > 0) got.push(['🔔', st.notifTaps, 'pings tapped']);
