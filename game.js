@@ -7,23 +7,23 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // fx = [min/day, opens/day, k€/month, sleep, mood, wallet, friends]  (last four = damage to the tester)
 const ING = [
   { id: 'juice', emoji: '✨', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', stage: 'action', does: 'Sounds, confetti, combos up to ×5', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
-    fact: 'Big reactions to tiny wins = fake achievement.', antidote: 'Mute it. Try greyscale.', say: '"So satisfying!! 🎉"' },
+    fact: 'Big reactions to tiny wins = fake achievement.', antidote: 'Mute it. Try greyscale.' },
   { id: 'bite', emoji: '⏱️', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels: 40 → 8 taps, +10 🪙 each', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
-    fact: 'Tiny tasks → a reward every few seconds.', antidote: 'Pick your number of rounds first.', say: '"Just one more…"' },
+    fact: 'Tiny tasks → a reward every few seconds.', antidote: 'Pick your number of rounds first.' },
   { id: 'mystery', emoji: '🎁', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A random chest after every level', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
-    fact: 'Unpredictable rewards spike dopamine the most.', antidote: 'Would you buy it if you saw inside?', say: '"14 chests today! 💎 once!"' },
+    fact: 'Unpredictable rewards spike dopamine the most.', antidote: 'Would you buy it if you saw inside?' },
   { id: 'nearmiss', emoji: '🎰', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', stage: 'reward', does: 'A spin after every level that almost wins', power: 12, fx: [8, 2, 3, 3, 8, 6, 0],
-    fact: 'Almost winning feels like winning → try again.', antidote: 'Almost = lost. Odds never change.', say: '"SO close! Next time…"' },
+    fact: 'Almost winning feels like winning → try again.', antidote: 'Almost = lost. Odds never change.' },
   { id: 'streak', emoji: '🔥', name: 'Daily Streak', term: 'Playing by appointment', cat: 'time', stage: 'invest', does: 'A streak you must not break', power: 11, fx: [6, 4, 0, 9, 5, 0, 3],
-    fact: 'Fear of losing beats the joy of winning.', antidote: 'Break a streak on purpose.', say: '"Can\'t sleep, gotta do my daily 🔥"' },
+    fact: 'Fear of losing beats the joy of winning.', antidote: 'Break a streak on purpose.' },
   { id: 'notif', emoji: '🔔', name: 'Ping!', term: 'External trigger', cat: 'time', stage: 'trigger', does: 'Push messages pull you back', power: 10, fx: [8, 9, 0, 11, 5, 0, 4],
-    fact: 'The app decides when you come back.', antidote: 'Only humans may notify you.', say: '*checks phone 40×*' },
+    fact: 'The app decides when you come back.', antidote: 'Only humans may notify you.' },
   { id: 'social', emoji: '👥', name: 'Last Seen', term: 'Social pressure (FOMO)', cat: 'social', stage: 'trigger', does: 'Rivals + "last seen" in the game', power: 12, fx: [10, 5, 1, 5, 12, 2, 9],
-    fact: 'Friends online, you falling behind = FOMO.', antidote: 'Hide your "last seen".', say: '"Sara beat me AGAIN 😤"' },
+    fact: 'Friends online, you falling behind = FOMO.', antidote: 'Hide your "last seen".' },
   { id: 'endless', emoji: '♾️', name: 'Bottomless Bowl', term: 'No stopping cues', cat: 'time', stage: 'action', does: 'Next level starts by itself', power: 14, fx: [20, 1, 0, 15, 6, 0, 9],
-    fact: 'No stopping cue → no moment to stop.', antidote: 'Set your own timer.', say: '"Wait… it\'s 2 AM?"' },
+    fact: 'No stopping cue → no moment to stop.', antidote: 'Set your own timer.' },
   { id: 'energy', emoji: '⚡', name: 'Pay to Skip', term: 'Energy & gems', cat: 'money', stage: 'invest', does: '3 levels, then wait or pay €0.99', power: 9, fx: [6, 4, 9, 3, 6, 18, 0],
-    fact: 'Create frustration, then sell the cure.', antidote: '€0.99/day = €361/year.', say: '"Just €0.99… again 💳"' },
+    fact: 'Create frustration, then sell the cure.', antidote: '€0.99/day = €361/year.' },
 ];
 // Nir Eyal's Hook model: a habit forms when all four stages form a loop. One ingredient per stage.
 const STAGES = [
@@ -133,8 +133,7 @@ $('#start').onclick = () => { setupKitchen(); show('kitchen'); };
 function setupKitchen() {
   const p = PERSONAS[S.persona];
   $('#t-face').textContent = p.face;
-  $('#t-name').textContent = `${p.name}, ${p.age}`;
-  $('#day-title').textContent = `${p.name}'s day`;
+  $('#t-face').title = `${p.name}, ${p.age}`;
   $('#pantry').innerHTML = STAGES.map((st) => `<div class="stage-row st-${st.id}"><div class="stage-lbl">${st.icon} ${st.name}<small>${st.hint}</small></div><div class="stage-cards">${
     ING.filter((i) => i.stage === st.id).map((i) =>
       `<div class="ing" data-id="${i.id}" title="📱 ${i.does.replaceAll('"', '&quot;')}"><span class="ie">${i.emoji}</span><span class="in">${i.name}</span><span class="it">${i.term}</span></div>`).join('')}</div></div>`).join('');
@@ -199,8 +198,7 @@ function toggle(id) {
     if (old) S.added.delete(old.id);
     S.added.add(id);
     say(old ? `Swapped ${old.emoji} for ${i.emoji}` : pick(BOSS_YES));
-    $('#t-say').textContent = i.say;
-    restart($('#t-say'), 'pop');
+    restart($('#t-mood'), 'pop');
     restart($('#pot'), 'splash');
     potBubbles();
     showFact(i);
@@ -224,11 +222,8 @@ function refresh(hurt, before) {
   }).join('<b class="arrow">→</b>') + '<b class="arrow back">↺</b>';
   $('#pot').classList.toggle('closed', S.sim.loop);
   const day = dayOf(kpi.min);
-  $('#day').innerHTML = day.map((d) => `<div class="seg seg-${d.id}" style="width:${d.min / 14.4}%;background:${d.color}" title="${d.label}">${d.min >= 90 ? d.icon : ''}</div>`).join('');
-  $('#day-legend').innerHTML = day.map((d) => `<li class="${d.id === 'game' ? 'game' : ''}"><span class="dot" style="background:${d.color}"></span>${d.icon} ${d.label}<b>${fmtTime(d.min)}</b>${d.lost >= 1 ? `<em>−${fmtTime(d.lost)}</em>` : ''}</li>`).join('');
-  const spend = Math.round((100 - life.wallet) * 0.6);
-  $('#t-facts').innerHTML = `📱 Checks the phone <b>${Math.round(kpi.opens)}×</b> a day` + (spend > 0 ? `<br>💳 Spends <b>€${spend}</b> a month on it` : '');
-  if (hurt && before && kpi.min > before.kpi.min) floatAt($('#day'), '📱 +' + fmtTime(kpi.min - before.kpi.min));
+  $('#day').innerHTML = day.map((d) => `<div class="seg seg-${d.id}" style="flex-grow:${d.min};background:${d.color};font-size:${Math.min(2.6, 0.6 + d.min / 160)}rem" title="${d.label}: ${fmtTime(d.min)}">${d.min >= 30 ? d.icon : ''}</div>`).join('');
+  $('#day').setAttribute('aria-label', `${PERSONAS[S.persona].name}'s day: ` + day.map((d) => `${d.label} ${fmtTime(d.min)}`).join(', '));
   const prev = $('#hook-score').dataset.g, [g, , , word] = gradeOf(kpi.min);
   $('#hook-score').innerHTML = hookScoreHtml(kpi.min) + `<div class="gword"><b>${word}</b><small>${fmtTime(kpi.min)} a day${S.sim.loop ? ' · 🔁 loop ×' + LOOP_BONUS : ''} · boss wants <b>E</b></small></div>`;
   $('#serve').classList.toggle('glow', g === 'E');
@@ -241,12 +236,6 @@ function refresh(hurt, before) {
 }
 
 const color = (v) => (v > 60 ? 'var(--mint)' : v > 30 ? 'var(--mustard)' : 'var(--tomato)');
-function floatAt(el, txt) {
-  const r = el.getBoundingClientRect(), f = document.createElement('div');
-  f.className = 'dmg'; f.textContent = txt;
-  f.style.left = r.right - 90 + 'px'; f.style.top = r.top + window.scrollY - 30 + 'px';
-  document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
-}
 function potBubbles() {
   const pot = $('#pot');
   for (let n = 0; n < 8; n++) {
