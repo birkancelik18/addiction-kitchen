@@ -114,7 +114,6 @@ h4 { color: var(--muted); text-transform: uppercase; font-size: .75rem; letter-s
   margin: auto; width: 170px; height: 170px; border-radius: 50%; border: 0; cursor: pointer;
   font: inherit; font-size: 1.1rem; color: #555; background: #d8d8d8; transition: transform .06s;
 }
-.tapper:active { transform: scale(.95); }
 .juicy .tapper {
   font-size: 4.5rem; color: #fff;
   background: radial-gradient(circle at 30% 30%, #fff 0 8%, #8be9ff 9%, #3a7bff 60%, #2c3bd6);
@@ -347,3 +346,18 @@ h4 { color: var(--muted); text-transform: uppercase; font-size: .75rem; letter-s
 .combo { text-align: center; font-weight: 800; font-size: 1.5rem; min-height: 1.6em; color: #fff; text-shadow: 0 2px 0 #ff4fa0, 0 0 16px #ffd84a; }
 .combo.pop { animation: pop .35s; }
 .fact .does { margin-top: 4px; color: #8be9ff; font-weight: 600; }
+
+.btn.plain { background: #888; box-shadow: none; }
+
+/* ---- TESTER'S DAY ---- */
+.day { display: flex; height: 44px; border-radius: 12px; overflow: hidden; border: 2px solid var(--ink); }
+.seg { display: grid; place-items: center; font-size: 1.2rem; transition: width .9s cubic-bezier(.2,.8,.2,1); overflow: hidden; }
+.seg-game { animation: pulse-red 1.4s infinite; }
+@keyframes pulse-red { 50% { filter: brightness(1.25); } }
+.day-legend { list-style: none; padding: 0; margin: 10px 0 0; }
+.day-legend li { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px dashed var(--line); }
+.day-legend li b { margin-left: auto; }
+.day-legend li em { color: var(--tomato); font-style: normal; font-weight: 700; font-size: .85rem; width: 64px; text-align: right; }
+.day-legend li.game { font-weight: 700; color: var(--tomato); }
+.day-legend .dot { width: 12px; height: 12px; border-radius: 4px; flex-shrink: 0; }
+.t-facts { margin: 12px 0 0; line-height: 1.6; }

@@ -6,9 +6,9 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // ---------- DATA ----------
 // fx = [min/day, opens/day, k€/month, sleep, mood, wallet, friends]  (last four = damage to the tester)
 const ING = [
-  { id: 'juice', emoji: '✨', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', stage: 'action', does: 'Fast taps build combos up to ×5', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
+  { id: 'juice', emoji: '✨', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', stage: 'action', does: 'Sounds, confetti, combos up to ×5', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
     fact: 'Big reactions to tiny wins = fake achievement.', antidote: 'Mute it. Try greyscale.', say: '"So satisfying!! 🎉"' },
-  { id: 'bite', emoji: '⏱️', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels: 40 taps → 8 taps', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
+  { id: 'bite', emoji: '⏱️', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels: 40 → 8 taps, +10 🪙 each', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
     fact: 'Tiny tasks → a reward every few seconds.', antidote: 'Pick your number of rounds first.', say: '"Just one more…"' },
   { id: 'mystery', emoji: '🎁', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A random chest after every level', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
     fact: 'Unpredictable rewards spike dopamine the most.', antidote: 'Would you buy it if you saw inside?', say: '"14 chests today! 💎 once!"' },
@@ -42,7 +42,7 @@ const CATS = {
 };
 // Nutri-Score-style grade: one letter and one colour beat a detailed table for quick understanding.
 // The grade measures the effect: minutes per day the game takes from THIS tester. The boss wants an E.
-const GRADES = [['A', 25, '#038141', 'Healthy'], ['B', 40, '#85bb2f', 'Mild'], ['C', 60, '#fecb02', 'Sticky'], ['D', 82, '#ee8100', 'Addictive'], ['E', Infinity, '#e63e11', 'Very addictive']];
+const GRADES = [['A', 75, '#038141', 'Healthy'], ['B', 120, '#85bb2f', 'Mild'], ['C', 180, '#fecb02', 'Sticky'], ['D', 246, '#ee8100', 'Addictive'], ['E', Infinity, '#e63e11', 'Very addictive']];
 const gradeOf = (min) => GRADES.find(([, max]) => min < max);
 function hookScoreHtml(min, big) {
   const [g] = gradeOf(min);
@@ -50,12 +50,28 @@ function hookScoreHtml(min, big) {
 }
 
 const PERSONAS = {
-  leo:  { name: 'Leo',  age: 9,  face: '👦', tag: 'Mum\'s tablet', sens: { juice: 1.6, mystery: 1.5, energy: 1.4, nearmiss: 1.2, social: 0.6, notif: 0.8 } },
-  mia:  { name: 'Mia',  age: 14, face: '👧', tag: 'Always online', sens: { social: 1.7, streak: 1.6, endless: 1.5, notif: 1.3, juice: 0.9 } },
-  sam:  { name: 'Sam',  age: 30, face: '🧑', tag: 'Has a credit card', sens: { energy: 1.6, nearmiss: 1.4, endless: 1.2, notif: 1.2, juice: 0.7, social: 0.8 } },
-  rosa: { name: 'Rosa', age: 67, face: '👵', tag: 'Lives alone', sens: { notif: 1.6, nearmiss: 1.5, mystery: 1.4, social: 1.3, streak: 0.8 } },
+  leo:  { name: 'Leo',  age: 9,  face: '👦', busy: ['🏫', 'School'], tag: 'Mum\'s tablet', sens: { juice: 1.6, mystery: 1.5, energy: 1.4, nearmiss: 1.2, social: 0.6, notif: 0.8 } },
+  mia:  { name: 'Mia',  age: 14, face: '👧', busy: ['🏫', 'School'], tag: 'Always online', sens: { social: 1.7, streak: 1.6, endless: 1.5, notif: 1.3, juice: 0.9 } },
+  sam:  { name: 'Sam',  age: 30, face: '🧑', busy: ['💼', 'Work'], tag: 'Has a credit card', sens: { energy: 1.6, nearmiss: 1.4, endless: 1.2, notif: 1.2, juice: 0.7, social: 0.8 } },
+  rosa: { name: 'Rosa', age: 67, face: '👵', busy: ['🏡', 'Housework'], tag: 'Lives alone', sens: { notif: 1.6, nearmiss: 1.5, mystery: 1.4, social: 1.3, streak: 0.8 } },
 };
 
+const fmtTime = (m) => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`; };
+// A 24h day. Time in your game is taken from hobbies first, then friends, then sleep.
+function dayOf(gameMin) {
+  const p = PERSONAS[S.persona];
+  const parts = [
+    { id: 'sleep', icon: '😴', label: 'Sleep', min: 540, color: '#8e9ce6' },
+    { id: 'busy', icon: p.busy[0], label: p.busy[1], min: 420, color: '#c9b79c' },
+    { id: 'friends', icon: '🫂', label: 'Friends & family', min: 240, color: '#3bb39a' },
+    { id: 'hobby', icon: '🎨', label: 'Hobbies & outside', min: 240, color: '#ffc94a' },
+  ];
+  const take = { hobby: 0.5, friends: 0.3, sleep: 0.2 };
+  for (const part of parts) part.lost = Math.min(part.min, gameMin * (take[part.id] || 0));
+  for (const part of parts) part.min -= part.lost;
+  parts.push({ id: 'game', icon: '📱', label: 'Your game', min: gameMin, color: '#e63e11', lost: 0 });
+  return parts;
+}
 const BARS = [['sleep', '😴'], ['mood', '🙂'], ['wallet', '💶'], ['friends', '🫂']];
 const BADGES = [
   { id: 'first', icon: '🥄', name: 'First hook', test: () => S.added.size >= 1 },
@@ -92,10 +108,10 @@ function simulate() {
   for (const i of ING) {
     if (!has(i.id)) continue;
     const m = (p.sens[i.id] || 1) * boost, [min, opens, rev, ...dmg] = i.fx;
-    kpi.min += min * m; kpi.opens += opens * m; kpi.rev += rev * m * 1000;
+    kpi.min += min * m * 3; kpi.opens += opens * m; kpi.rev += rev * m * 1000;
     BARS.forEach(([k], n) => { life[k] = clamp(life[k] - dmg[n] * m * 1.5, 0, 100); });
   }
-  kpi.min += 8; kpi.opens += 2;
+  kpi.min += 24; kpi.opens += 2;
   const health = Math.round(BARS.reduce((s, [k]) => s + life[k], 0) / BARS.length);
   return { kpi, life, health, loop };
 }
@@ -118,8 +134,7 @@ function setupKitchen() {
   const p = PERSONAS[S.persona];
   $('#t-face').textContent = p.face;
   $('#t-name').textContent = `${p.name}, ${p.age}`;
-  $('#bars').innerHTML = BARS.map(([k, icon]) =>
-    `<div class="bar" id="bar-${k}"><span class="bi">${icon}</span><div class="track"><div class="fill" style="width:100%"></div></div><span class="bn">100</span></div>`).join('');
+  $('#day-title').textContent = `${p.name}'s day`;
   $('#pantry').innerHTML = STAGES.map((st) => `<div class="stage-row st-${st.id}"><div class="stage-lbl">${st.icon} ${st.name}<small>${st.hint}</small></div><div class="stage-cards">${
     ING.filter((i) => i.stage === st.id).map((i) =>
       `<div class="ing" data-id="${i.id}" title="📱 ${i.does.replaceAll('"', '&quot;')}"><span class="ie">${i.emoji}</span><span class="in">${i.name}</span><span class="it">${i.term}</span></div>`).join('')}</div></div>`).join('');
@@ -208,22 +223,14 @@ function refresh(hurt, before) {
     return `<div class="slot st-${st.id} ${i ? 'filled' : ''}" style="--d:${n * 0.3}s"><span>${i ? i.emoji : st.icon}</span><small>${st.name}</small></div>`;
   }).join('<b class="arrow">→</b>') + '<b class="arrow back">↺</b>';
   $('#pot').classList.toggle('closed', S.sim.loop);
-  BARS.forEach(([k]) => {
-    const el = $('#bar-' + k), v = Math.round(life[k]);
-    el.querySelector('.bn').textContent = v;
-    const f = el.querySelector('.fill');
-    f.style.width = v + '%';
-    f.style.background = color(v);
-    if (hurt && before) {
-      const d = Math.round(before.life[k] - life[k]);
-      if (d > 0) { restart(el, 'hurt'); floatAt(el, '-' + d); }
-    }
-  });
-  countTo('#k-min', kpi.min, (v) => Math.round(v));
-  countTo('#k-opens', kpi.opens, (v) => Math.round(v));
-  countTo('#k-rev', kpi.rev, (v) => '€' + Math.round(v / 100) / 10 + 'k');
+  const day = dayOf(kpi.min);
+  $('#day').innerHTML = day.map((d) => `<div class="seg seg-${d.id}" style="width:${d.min / 14.4}%;background:${d.color}" title="${d.label}">${d.min >= 90 ? d.icon : ''}</div>`).join('');
+  $('#day-legend').innerHTML = day.map((d) => `<li class="${d.id === 'game' ? 'game' : ''}"><span class="dot" style="background:${d.color}"></span>${d.icon} ${d.label}<b>${fmtTime(d.min)}</b>${d.lost >= 1 ? `<em>−${fmtTime(d.lost)}</em>` : ''}</li>`).join('');
+  const spend = Math.round((100 - life.wallet) * 0.6);
+  $('#t-facts').innerHTML = `📱 Checks the phone <b>${Math.round(kpi.opens)}×</b> a day` + (spend > 0 ? `<br>💳 Spends <b>€${spend}</b> a month on it` : '');
+  if (hurt && before && kpi.min > before.kpi.min) floatAt($('#day'), '📱 +' + fmtTime(kpi.min - before.kpi.min));
   const prev = $('#hook-score').dataset.g, [g, , , word] = gradeOf(kpi.min);
-  $('#hook-score').innerHTML = hookScoreHtml(kpi.min) + `<div class="gword"><b>${word}</b><small>${Math.round(kpi.min)} min/day${S.sim.loop ? ' · 🔁 loop ×' + LOOP_BONUS : ''} · boss wants <b>E</b></small></div>`;
+  $('#hook-score').innerHTML = hookScoreHtml(kpi.min) + `<div class="gword"><b>${word}</b><small>${fmtTime(kpi.min)} a day${S.sim.loop ? ' · 🔁 loop ×' + LOOP_BONUS : ''} · boss wants <b>E</b></small></div>`;
   $('#serve').classList.toggle('glow', g === 'E');
   $('#hook-score').dataset.g = g;
   if (prev && prev !== g) restart($('#hook-score'), 'pop');
@@ -234,17 +241,10 @@ function refresh(hurt, before) {
 }
 
 const color = (v) => (v > 60 ? 'var(--mint)' : v > 30 ? 'var(--mustard)' : 'var(--tomato)');
-function countTo(sel, to, fmt) {
-  const el = $(sel), from = +(el.dataset.v || 0), t0 = performance.now();
-  el.dataset.v = to;
-  const step = (t) => { const k = Math.min(1, (t - t0) / 600); el.textContent = fmt(from + (to - from) * k); if (k < 1) requestAnimationFrame(step); };
-  requestAnimationFrame(step);
-  if (to > from) restart(el.parentElement, 'up');
-}
 function floatAt(el, txt) {
   const r = el.getBoundingClientRect(), f = document.createElement('div');
   f.className = 'dmg'; f.textContent = txt;
-  f.style.left = r.right - 30 + 'px'; f.style.top = r.top + window.scrollY - 6 + 'px';
+  f.style.left = r.right - 90 + 'px'; f.style.top = r.top + window.scrollY - 30 + 'px';
   document.body.appendChild(f); setTimeout(() => f.remove(), 1000);
 }
 function potBubbles() {
@@ -289,8 +289,8 @@ const COIN_GOAL = 100;
 function unlockCrown() {
   G.crown = true;
   if (G.taste) G.stats.crownSec = Math.round((Date.now() - tStart) / 1000);
-  toastMsg('👑 Golden Bubble unlocked!');
-  burst(30); fanfare();
+  if (has('juice')) { toastMsg('👑 Golden Bubble unlocked!'); burst(30); fanfare(); }
+  else toastMsg('Golden Bubble unlocked.');
 }
 
 function renderGame() {
@@ -336,9 +336,10 @@ function levelDone() {
   if (G.timeUp) G.stats.extra++;
   if (has('energy')) G.energy = Math.max(0, G.energy - 1);
   if (has('juice')) { burst(30); shake(); fanfare(); }
+  if (has('bite')) G.coins += 10;
   const next = () => { G.busy = false; closeModal(); renderGame(); if (G.taste && G.timeUp) timeUpModal(); };
   if (has('mystery') || has('nearmiss')) chest(() => afterLevel(next));
-  else { G.coins += 10; renderGame(); afterLevel(next); }
+  else afterLevel(next);
 }
 
 function afterLevel(next) {
@@ -349,7 +350,9 @@ function afterLevel(next) {
       [{ label: 'stop playing', cls: 'tiny', fn: () => { clearInterval(t); if (G.taste) { G.busy = false; finish(); } else next(); } }]);
     t = setInterval(() => { n--; if (n <= 0 || !$('#cd')) { clearInterval(t); next(); } else $('#cd').textContent = n; }, 600);
   } else {
-    modal('<h3>✅ Level done!</h3><p>+10 🪙<br><small>Good moment for a break 🙂</small></p>', [{ label: 'Next level', fn: next }]);
+    const bonus = has('bite') ? '<p>+10 🪙</p>' : '';
+    if (has('juice')) modal(`<h3>🎉 LEVEL UP! 🎉</h3>${bonus}`, [{ label: 'Next level ▶', fn: next }]);
+    else modal(`<p>Level ${G.level - 1} complete.</p>${bonus}`, [{ label: 'Continue', cls: 'plain', fn: next }]);
   }
 }
 
@@ -558,7 +561,7 @@ function renderLabel() {
       ${hookScoreHtml(kpi.min, true)}
       <div class="warns">${cats.length ? cats.map(([, c]) => `<div class="warn"><span>${c.icon}</span>${c.label}</div>`).join('') : '<div class="warn ok"><span>✅</span>No hooks</div>'}</div>
       <div class="facts two">
-        <div><b>${Math.round(kpi.min)}</b><small>min/day</small></div>
+        <div><b>${fmtTime(kpi.min)}</b><small>a day in your game</small></div>
         <div><b>${Math.round(kpi.opens)}×</b><small>phone checks</small></div>
       </div>
     </div>
@@ -566,7 +569,7 @@ function renderLabel() {
       <div class="duel">
         <div class="side"><div class="big">🧔</div><b class="rev">€${Math.round(kpi.rev / 1000)}k</b><small>Boss's profit</small></div>
         <div class="vs">VS</div>
-        <div class="side"><div class="big">${p.face}${MOODS.find(([t]) => health > t)[1]}</div><div class="hp"><i style="width:${health}%;background:${color(health)}"></i></div><small>${p.name} ❤️ ${health}</small></div>
+        <div class="side"><div class="big">${p.face}${MOODS.find(([t]) => health > t)[1]}</div><b class="rev">📱 ${fmtTime(kpi.min)}</b><small>${p.name}'s day, gone</small></div>
       </div>
       <span class="chef">${chef}</span>
       <h2 class="got-title">${hooked ? '🪝 It worked on <u>you</u> too' : added.length ? '🧘 You walked away' : '🥗 Nothing to hook you'}</h2>
