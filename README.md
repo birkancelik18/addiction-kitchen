@@ -11,4 +11,4 @@ Then you play the game you cooked and see whether it hooks you too.
 
 **Icons:** pixel icons in `icons.js` are from [pixelarticons](https://github.com/halfmage/pixelarticons) by Gerrit Halfmann (MIT licence); the die, pot and faces are drawn in the same style.
 
-**Check:** open `index.html?check` to run the exhaustive pantry/pot test (every recipe × every action × every card, plus random sequences). The tab title shows PASS or FAIL.
+**Check:** open `index.html?check` to run the exhaustive pantry/pot test (each trick alone changes only its own part of the phone; all 512 recipes × every action × every card; random sequences). The tab title shows PASS or FAIL.

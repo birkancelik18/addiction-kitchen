@@ -23,15 +23,14 @@
     dropOutside: (id) => { const c = card(id), p = mid(c), q = { x: 4, y: 4 }; ev(c, 'pointerdown', p); ev(c, 'pointermove', { x: p.x + 30, y: p.y }); ev(c, 'pointermove', q); ev(c, 'pointerup', q); },
     cancelledDrag: (id) => { const c = card(id), p = mid(c); ev(c, 'pointerdown', p); ev(c, 'pointermove', { x: p.x + 30, y: p.y }); ev(c, 'pointercancel', p); },
     lostRelease: (id) => { const c = card(id), p = mid(c); ev(c, 'pointerdown', p); }, // release never arrives
-    clickPotSlot: (id) => { const s = document.querySelector(`.slot.filled[data-id="${id}"]`); if (s) s.click(); },
+    clickPotSlot: (id) => { const s = document.querySelector(`.slot-item[data-id="${id}"]`); if (s) s.click(); },
   };
 
-  // What each action should do (the rules of the pot).
+  // What each action should do (the rules of the pot): tap toggles, dropping in the pot adds, any number per stage.
   function expected(set, op, id) {
     const s = new Set(set);
-    const addWithSwap = () => { for (const x of [...s]) if (stageOf(x) === stageOf(id)) s.delete(x); s.add(id); };
-    if (op === 'tap' || op === 'key') { if (s.has(id)) s.delete(id); else addWithSwap(); }
-    else if (op === 'dropInPot') { if (!s.has(id)) addWithSwap(); }
+    if (op === 'tap' || op === 'key') { if (s.has(id)) s.delete(id); else s.add(id); }
+    else if (op === 'dropInPot') s.add(id);
     else if (op === 'clickPotSlot') s.delete(id);
     return s;
   }
@@ -41,12 +40,10 @@
     assert([...S.added].sort().join(',') === key, `${label}: pot has [${[...S.added]}], expected [${key}]`);
     const marked = [...document.querySelectorAll('.ing.used')].map((e) => e.dataset.id).sort().join(',');
     assert(marked === key, `${label}: cards marked [${marked}]`);
-    const perStage = STAGES.map((st) => [...model].filter((x) => stageOf(x) === st.id).length);
-    assert(perStage.every((c) => c <= 1), `${label}: two tricks in one stage`);
     for (const st of STAGES) {
-      const slot = document.querySelector(`.slot.st-${st.id}`);
-      const want = [...model].find((x) => stageOf(x) === st.id) || '';
-      assert(slot && (slot.dataset.id || '') === want, `${label}: ${st.id} slot shows "${slot && slot.dataset.id}"`);
+      const shownIds = [...document.querySelectorAll(`.slot.st-${st.id} .slot-item`)].map((e) => e.dataset.id).sort().join(',');
+      const want = [...model].filter((x) => stageOf(x) === st.id).sort().join(',');
+      assert(shownIds === want, `${label}: ${st.id} slot shows [${shownIds}], expected [${want}]`);
     }
     const fresh = simulate();
     assert(Math.abs(fresh.kpi.min - S.sim.kpi.min) < 1e-9, `${label}: score is stale`);
@@ -57,16 +54,45 @@
     assert(have === want, `${label}: badges [${have}], expected [${want}]`);
     assert($('#badges').children.length === (want ? want.split(',').length : 0), `${label}: badge row out of sync`);
     assert(!document.querySelector('body > div.ghost'), `${label}: drag ghost left on screen`);
-    assert($('#phone .hud').classList.contains('hidden') === !hasCounter(), `${label}: phone counter visibility`);
+    assert($('#phone .hud').classList.contains('hidden') === !hudShown(), `${label}: phone counter visibility`);
     assert($('#g-levelrow').classList.contains('hidden') === !has('bite'), `${label}: phone level bar visibility`);
   }
 
   const setRecipe = (set) => { S.added = new Set(set); refresh(false); renderGame(); };
   let checks = 0;
 
-  // 1. Every reachable recipe (0 or 1 trick per stage) x every action x every card.
-  const options = STAGES.map((st) => [null, ...ING.filter((i) => i.stage === st.id).map((i) => i.id)]);
-  const recipes = options.reduce((acc, opts) => acc.flatMap((a) => opts.map((o) => [...a, o])), [[]]);
+  // 0. One ingredient = one thing. Alone in the pot, each may change only its own part of the phone.
+  const shown = (sel) => { const el = $(sel); return !!el && !el.classList.contains('hidden') && !el.closest('.hidden'); };
+  const snapshot = () => ({
+    counter: shown('#g-coins'), energy: shown('#g-energy') && $('#g-energy').innerHTML !== '', streak: shown('#g-streak'),
+    rivals: shown('#g-social'), levels: shown('#g-levelrow'), juicy: $('#screen-in').classList.contains('juicy'),
+  });
+  const resetGame = () => { closeModal(); Object.assign(G, { total: 0, coins: 0, level: 1, prog: 0, energy: 3, busy: false }); renderGame(); };
+  const after = (taps) => { resetGame(); for (let t = 0; t < taps; t++) $('#bubble').click(); const m = $('#g-modal'); return m.classList.contains('hidden') ? 'none' : m.innerText.split('\n')[0].trim(); };
+  const ONE_THING = {
+    juice: ['juicy'], bite: ['levels'], endless: [], mystery: ['counter'], nearmiss: ['counter'],
+    notif: [], social: ['rivals'], streak: ['streak'], energy: ['energy'],
+  };
+  setRecipe([]);
+  const plain = snapshot(), plainAt10 = after(10), plainAt30 = after(30);
+  assert(Object.values(plain).every((v) => !v), `empty pot shows extras: ${JSON.stringify(plain)}`);
+  assert(plainAt10 === 'none' && plainAt30 === 'The end.', `empty pot: at 10 taps "${plainAt10}", at 30 "${plainAt30}"`);
+  for (const id of ids) {
+    setRecipe([id]);
+    const snap = snapshot();
+    const changed = Object.keys(snap).filter((k) => snap[k] !== plain[k]);
+    assert(changed.join() === ONE_THING[id].join(), `${id} alone changes [${changed}], expected [${ONE_THING[id]}]`);
+    const at10 = after(10), at30 = after(30);
+    const want10 = { mystery: 'Mystery chest!', nearmiss: 'Jackpot spin!' }[id] || 'none';
+    if (id !== 'bite') assert(at10 === want10, `${id} alone at 10 taps shows "${at10}", expected "${want10}"`);
+    if (!['bite', 'mystery', 'nearmiss'].includes(id)) assert(at30 === (id === 'endless' ? 'Next round in…' : 'The end.'), `${id} alone at 30 taps shows "${at30}"`);
+    if (id === 'bite') assert(after(6) === 'Level 1 complete.', `bite alone at 6 taps shows "${after(6)}"`);
+    checks++;
+  }
+  resetGame();
+
+  // 1. Every possible recipe (all 512 subsets of the 9 tricks) x every action x every card.
+  const recipes = [...Array(2 ** ids.length).keys()].map((mask) => ids.filter((_, n) => mask & (1 << n)));
   for (const recipe of recipes) {
     for (const op of Object.keys(OPS)) {
       for (const id of ids) {
