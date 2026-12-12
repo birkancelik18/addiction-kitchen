@@ -26,7 +26,9 @@ A browser serious game about the tricks that make apps and games addictive. You 
 
 ## Run
 
-Open `index.html` in a browser. No build or server needed.
+**Play it:** https://birkancelik18.github.io/addiction-kitchen/
+
+Or open `index.html` in a browser. No build or server needed.
 
 **Playtest:** open `index.html?study`. Players answer the same five questions (`QUIZ` in `game.js`) before and after the game. At the end they get one line (tester, recipe, grade, before/after score, spot score, money paid, overtime, recipe changes, kitchen time, pledge) to paste into your playtest sheet.
 
@@ -37,3 +39,13 @@ Open `index.html` in a browser. No build or server needed.
 Content and balance live at the top of `game.js`: `ING` (the tricks, incl. each trick's `annoy`), `STAGES`, `GRADES`, `LOOP_BONUS`, `PERSONAS` (incl. `patience` and `budget`), `BADGES`, `SPOT` (the spot-the-trick screens) and `QUIZ`. The minutes, euros and tester reactions are illustrative, not measured.
 
 **Icons:** pixel icons in `icons.js` are from [pixelarticons](https://github.com/halfmage/pixelarticons) by Gerrit Halfmann (MIT licence); the die, pot and faces are drawn in the same style.
+
+## Evidence and limits
+
+The tricks, the testers' weak spots and the wording of each fact follow peer-reviewed research on addictive design; the design itself borrows from inoculation games, where the player takes the manipulator's role. The background is written up at https://birkancelik18.github.io/birkancelik18/#project/13.
+
+What the game does not claim: it has not been evaluated with players yet. Games like this reliably improve knowledge, while effects on behaviour are small and fade without repetition. The chests and spins pay out rarely on purpose (a jackpot in 1 of 50), because practice games with generous odds encourage real gambling.
+
+## Licence
+
+MIT, see `LICENSE`. Pixel icons from pixelarticons (MIT).
