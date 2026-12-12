@@ -65,13 +65,13 @@
   const shown = (sel) => { const el = $(sel); return !!el && !el.classList.contains('hidden') && !el.closest('.hidden'); };
   const snapshot = () => ({
     counter: shown('#g-coins'), energy: shown('#g-energy') && $('#g-energy').innerHTML !== '', streak: shown('#g-streak'),
-    rivals: shown('#g-social'), levels: shown('#g-levelrow'), juicy: $('#screen-in').classList.contains('juicy'),
+    rivals: shown('#g-social'), likes: shown('#g-likes'), levels: shown('#g-levelrow'), juicy: $('#screen-in').classList.contains('juicy'),
   });
   const resetGame = (untilReward = 1) => { closeModal(); Object.assign(G, { untilReward, total: 0, coins: 0, level: 1, prog: 0, energy: ENERGY_MAX, busy: false }); renderGame(); };
   const after = (taps) => { resetGame(); for (let t = 0; t < taps; t++) $('#bubble').click(); const m = $('#g-modal'); return m.classList.contains('hidden') ? 'none' : m.innerText.split('\n')[0].trim(); };
   const ONE_THING = {
     juice: ['juicy'], bite: ['levels'], endless: [], mystery: ['counter'], nearmiss: ['counter'],
-    notif: [], social: ['rivals'], streak: ['streak'], energy: ['energy'],
+    notif: [], social: ['rivals'], likes: ['likes'], streak: ['streak'], energy: ['energy'],
   };
   setRecipe([]);
   const plain = snapshot(), plainAt10 = after(10), plainAt30 = after(30);
@@ -102,7 +102,7 @@
   }
   resetGame();
 
-  // 1. Every possible recipe (all 512 subsets of the 9 tricks) x every action x every card.
+  // 1. Every possible recipe (all 1024 subsets of the 10 tricks) x every action x every card.
   const recipes = [...Array(2 ** ids.length).keys()].map((mask) => ids.filter((_, n) => mask & (1 << n)));
   for (const recipe of recipes) {
     for (const op of Object.keys(OPS)) {

@@ -84,7 +84,8 @@
   <div class="calm-box">
     <div class="breath"></div>
     <h2>Disconnect to reconnect.</h2>
-    <p id="breath-text">Breathe in…</p>
+    <p class="breath-text"><span>Breathe in…</span><span>Breathe out…</span></p>
+    <p id="pledge" class="pledge"></p>
     <button class="btn ghost" onclick="location.reload()">Cook again</button>
   </div>
 </section>
@@ -97,6 +98,7 @@
       <div class="hud"><span id="g-coins"></span><span id="g-energy"></span></div>
       <div id="g-streak" class="banner hidden"><span data-icon="fire"></span> Day 6 streak, play today or lose it!</div>
       <div id="g-social" class="ticker hidden"></div>
+      <div id="g-likes" class="ticker hidden"></div>
       <div class="level" id="g-levelrow"><span id="g-level">Level 1</span><div class="prog"><i id="g-prog"></i></div></div>
       <button id="bubble" class="tapper" aria-label="Tap">tap</button>
       <div id="g-toasts" class="toasts"></div>
