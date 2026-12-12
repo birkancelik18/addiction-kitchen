@@ -38,6 +38,7 @@
     <div class="stage" id="stage"></div>
     <div class="panel" id="tester">
       <div id="hook-score" class="hs-wrap"></div>
+      <div id="limits" class="limits"></div>
       <div id="brain" class="brain-wrap" role="img"></div>
     </div>
   </main>
@@ -68,12 +69,23 @@
   <div class="label-wrap" id="label-content"></div>
 </section>
 
-<!-- 5. DISCONNECT -->
+<!-- 5. SPOT THE TRICK -->
+<section id="spot" class="screen">
+  <div class="spot-wrap"><h1>Spot the trick</h1><div id="spot-box"></div></div>
+</section>
+
+<!-- PLAYTEST QUIZ (index.html?study) -->
+<section id="quiz" class="screen">
+  <div class="spot-wrap"><div id="quiz-box"></div></div>
+</section>
+
+<!-- 6. DISCONNECT -->
 <section id="calm" class="screen">
   <div class="calm-box">
     <div class="breath"></div>
     <h2>Disconnect to reconnect.</h2>
-    <p id="breath-text">Breathe in…</p>
+    <p class="breath-text"><span>Breathe in…</span><span>Breathe out…</span></p>
+    <p id="pledge" class="pledge"></p>
     <button class="btn ghost" onclick="location.reload()">Cook again</button>
   </div>
 </section>
@@ -86,6 +98,7 @@
       <div class="hud"><span id="g-coins"></span><span id="g-energy"></span></div>
       <div id="g-streak" class="banner hidden"><span data-icon="fire"></span> Day 6 streak, play today or lose it!</div>
       <div id="g-social" class="ticker hidden"></div>
+      <div id="g-likes" class="ticker hidden"></div>
       <div class="level" id="g-levelrow"><span id="g-level">Level 1</span><div class="prog"><i id="g-prog"></i></div></div>
       <button id="bubble" class="tapper" aria-label="Tap">tap</button>
       <div id="g-toasts" class="toasts"></div>
