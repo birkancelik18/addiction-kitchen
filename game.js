@@ -8,25 +8,25 @@ const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 // fx = [min/day, opens/day, € a month the tester pays, sleep, mood, wallet, friends]  (last four = damage to the tester)
 const ING = [
   { id: 'juice', annoy: 0, icon: 'sparkles', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', stage: 'action', does: 'Colours, sound and sparkles on every tap', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
-    fact: 'Big reactions to tiny wins = fake achievement.', antidote: 'Mute it. Try greyscale.' },
+    fact: 'Flashy reactions make tiny wins, even losses, feel like wins.', antidote: 'Mute it. Try greyscale.' },
   { id: 'bite', annoy: 0, icon: 'clock', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels of 6 taps with a progress bar', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
-    fact: 'Tiny tasks → a reward every few seconds.', antidote: 'Pick your number of rounds first.' },
+    fact: 'A bar that is almost full makes you push harder.', antidote: 'Pick your number of rounds first.' },
   { id: 'mystery', annoy: 1, icon: 'gift', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A mystery chest, at random moments', power: 18, fx: [12, 3, 10, 4, 8, 4, 2],
-    fact: 'Not knowing what you get keeps you trying the longest.', antidote: 'Ask: would I buy it if I saw inside?' },
+    fact: 'Not knowing keeps your reward system busy while you wait.', antidote: 'Ask: would I buy it if I saw inside?' },
   { id: 'nearmiss', annoy: 1, icon: 'target', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', stage: 'reward', does: 'A spin at random moments that almost wins', power: 12, fx: [8, 2, 15, 3, 8, 6, 0],
-    fact: 'Almost winning feels like winning → try again.', antidote: 'Say it out loud: almost = lost.' },
+    fact: 'Almost winning feels bad, yet makes you want another go.', antidote: 'Say it out loud: almost = lost.' },
   { id: 'likes', annoy: 1, icon: 'heart', name: 'Heart Rain', term: 'Social validation', cat: 'social', stage: 'reward', does: 'Likes from friends, at random moments', power: 13, fx: [8, 6, 0, 6, 9, 0, 5],
     fact: 'Likes land at random, so you keep checking for more.', antidote: 'Hide like counts. Check once a day.' },
   { id: 'streak', annoy: 2, icon: 'fire', name: 'Daily Streak', term: 'Playing by appointment', cat: 'time', stage: 'invest', does: 'A streak you must not break', power: 11, fx: [6, 4, 0, 9, 5, 0, 3],
-    fact: 'Fear of losing beats the joy of winning.', antidote: 'Break a streak on purpose.' },
+    fact: 'Losing a streak hurts more than keeping it feels good.', antidote: 'Break a streak on purpose.' },
   { id: 'notif', annoy: 2, icon: 'bell-ring', name: 'Ping!', term: 'External trigger', cat: 'time', stage: 'trigger', does: 'Push messages pull you back', power: 10, fx: [8, 9, 0, 11, 5, 0, 4],
-    fact: 'The app decides when you come back.', antidote: 'Turn off every ping not sent by a person.' },
+    fact: 'The app decides when you come back.', antidote: 'Mute app alerts, keep people. Check at set times.' },
   { id: 'social', annoy: 2, icon: 'users', name: 'Last Seen', term: 'Social pressure (FOMO)', cat: 'social', stage: 'trigger', does: 'Rivals and "last seen" on screen', power: 12, fx: [10, 5, 3, 5, 12, 2, 9],
     fact: 'Friends online, you falling behind = FOMO.', antidote: 'Hide your "last seen".' },
   { id: 'endless', annoy: 1, icon: 'infinity', name: 'Bottomless Bowl', term: 'No stopping cues', cat: 'time', stage: 'action', does: 'The game never ends', power: 14, fx: [20, 1, 0, 15, 6, 0, 9],
-    fact: 'No stopping cue → no moment to stop.', antidote: 'Set your own timer.' },
+    fact: 'No stopping cue → no moment to stop.', antidote: 'Decide when you will stop before you start.' },
   { id: 'energy', annoy: 3, icon: 'zap', name: 'Pay to Skip', term: 'Energy wall', cat: 'money', stage: 'invest', does: 'Energy runs out: wait, or pay €0.99', power: 9, fx: [6, 4, 30, 3, 6, 18, 0],
-    fact: 'Create frustration, then sell the cure.', antidote: 'Wait it out. €0.99 a day = €361 a year.' },
+    fact: 'Slow you down on purpose, then sell the shortcut.', antidote: 'Wait it out. €0.99 a day = €361 a year.' },
 ];
 // Nir Eyal's Hook model: a habit forms when all four stages form a loop. One ingredient per stage.
 const STAGES = [
@@ -46,10 +46,10 @@ function hookScoreHtml(min, big) {
 }
 
 const PERSONAS = {
-  leo:  { name: 'Leo',  age: 9,  tag: 'Mum\'s tablet', pays: 'Mum\'s card', patience: 6, budget: 30, quits: 'Leo got sick of the nagging and deleted it.', caught: 'Mum saw the card bill and deleted the app.', sens: { juice: 1.6, mystery: 1.5, energy: 1.4, nearmiss: 1.2, social: 0.6, notif: 0.8, likes: 0.7 } },
+  leo:  { name: 'Leo',  age: 9,  tag: 'Mum\'s tablet', pays: 'Mum\'s card', patience: 6, budget: 30, quits: 'Leo got sick of the nagging and deleted it.', caught: 'Mum saw the card bill and deleted the app.', sens: { juice: 1.6, mystery: 1.5, energy: 1.4, nearmiss: 1.2, endless: 1.4, social: 0.6, notif: 0.8, likes: 0.7 } },
   mia:  { name: 'Mia',  age: 14, tag: 'Always online', pays: 'pocket money', patience: 7, budget: 25, quits: 'Mia muted everything, then deleted it.', caught: 'Mia\'s pocket money ran out, so she quit.', sens: { social: 1.7, likes: 1.4, streak: 1.6, endless: 1.5, notif: 1.3, juice: 0.9 } },
   sam:  { name: 'Sam',  age: 30, tag: 'Has a credit card', pays: 'credit card', patience: 7, budget: 70, quits: 'Sam got fed up and uninstalled it.', caught: 'Sam checked his bank statement and cancelled.', sens: { energy: 1.6, nearmiss: 1.4, endless: 1.2, notif: 1.2, juice: 0.7, social: 0.8, likes: 0.8 } },
-  rosa: { name: 'Rosa', age: 67, tag: 'Lives alone', pays: 'pension', patience: 6, budget: 40, quits: 'Rosa\'s daughter saw the pings and turned them off.', caught: 'Rosa\'s daughter saw the bank statement and stopped it.', sens: { notif: 1.6, nearmiss: 1.5, mystery: 1.4, social: 1.3, likes: 1.3, streak: 0.8 } },
+  rosa: { name: 'Rosa', age: 67, tag: 'Lives alone', pays: 'pension', patience: 6, budget: 40, quits: 'Rosa\'s daughter saw the pings and turned them off.', caught: 'Rosa\'s daughter saw the bank statement and stopped it.', sens: { nearmiss: 1.8, notif: 1.2, social: 0.8, likes: 0.8, streak: 0.8 } },
 };
 
 // The boss sells to many testers like this one.
@@ -456,6 +456,7 @@ function theEnd() {
     : [{ label: 'Play again', cls: 'plain', fn: again }]);
 }
 
+const JACKPOT_P = 0.02, WIN_P = 0.12; // chance of a jackpot, and of any win, per chest or spin
 const SYMS = ['apple', 'star', 'heart', 'bell', 'gem'];
 function chest(done) {
   const spin = !has('mystery'); // Mystery Box makes it a chest; Almost Jackpot alone makes it a spin
@@ -466,8 +467,8 @@ function chest(done) {
     G.stats.boxes++;
     const r = Math.random();
     let res, msg, reward;
-    if (r < 0.05) { res = ['gem', 'gem', 'gem']; msg = 'JACKPOT!!! +50 coins'; reward = () => { G.coins += 50; }; }
-    else if (r < 0.3) { const s = pick(['apple', 'star', 'heart']); res = [s, s, s]; msg = 'Nice! +15 coins'; reward = () => { G.coins += 15; }; }
+    if (r < JACKPOT_P) { res = ['gem', 'gem', 'gem']; msg = 'JACKPOT!!! +50 coins'; reward = () => { G.coins += 50; }; }
+    else if (r < WIN_P) { const s = pick(['apple', 'star', 'heart']); res = [s, s, s]; msg = 'Nice! +15 coins'; reward = () => { G.coins += 15; }; }
     else if (has('nearmiss')) { res = ['gem', 'gem', pick(['apple', 'star', 'heart'])]; msg = 'SO CLOSE!!! +1 coin'; reward = () => { G.coins += 1; }; G.stats.near++; }
     else { res = mixed(); msg = 'Nothing. +1 coin'; reward = () => { G.coins += 1; }; }
     modal(`<h3>${spin ? 'Spinning…' : 'Opening…'}</h3><div class="reels"><span></span><span></span><span></span></div><p id="rmsg">&nbsp;</p>`);
@@ -479,7 +480,7 @@ function chest(done) {
       if (n === 2) {
         clearInterval(roll); reward(); renderGame();
         $('#rmsg').innerHTML = `<b>${msg}</b>`;
-        if (has('juice') && r < 0.3) { burst(30); fanfare(); }
+        if (has('juice') && r < WIN_P) { burst(30); fanfare(); }
         if (has('juice') && msg.startsWith('SO')) shake();
         const btns = document.createElement('div'); btns.className = 'btns';
         const b = document.createElement('button'); b.className = 'btn'; b.textContent = 'Collect';
