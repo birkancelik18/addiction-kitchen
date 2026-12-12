@@ -53,7 +53,7 @@
     const have = [...S.badges].filter((x) => BADGES.some((b) => b.id === x)).sort().join(',');
     assert(have === want, `${label}: badges [${have}], expected [${want}]`);
     assert($('#badges').children.length === (want ? want.split(',').length : 0), `${label}: badge row out of sync`);
-    assert(!document.querySelector('body > div.ghost'), `${label}: drag ghost left on screen`);
+    assert(!document.querySelector('body > div.drag-ghost'), `${label}: drag ghost left on screen`);
     assert($('#phone .hud').classList.contains('hidden') === !hudShown(), `${label}: phone counter visibility`);
     assert($('#g-levelrow').classList.contains('hidden') === !has('bite'), `${label}: phone level bar visibility`);
   }
@@ -67,7 +67,7 @@
     counter: shown('#g-coins'), energy: shown('#g-energy') && $('#g-energy').innerHTML !== '', streak: shown('#g-streak'),
     rivals: shown('#g-social'), levels: shown('#g-levelrow'), juicy: $('#screen-in').classList.contains('juicy'),
   });
-  const resetGame = (untilReward = 1) => { closeModal(); Object.assign(G, { untilReward, total: 0, coins: 0, level: 1, prog: 0, energy: 3, busy: false }); renderGame(); };
+  const resetGame = (untilReward = 1) => { closeModal(); Object.assign(G, { untilReward, total: 0, coins: 0, level: 1, prog: 0, energy: ENERGY_MAX, busy: false }); renderGame(); };
   const after = (taps) => { resetGame(); for (let t = 0; t < taps; t++) $('#bubble').click(); const m = $('#g-modal'); return m.classList.contains('hidden') ? 'none' : m.innerText.split('\n')[0].trim(); };
   const ONE_THING = {
     juice: ['juicy'], bite: ['levels'], endless: [], mystery: ['counter'], nearmiss: ['counter'],
@@ -85,7 +85,7 @@
     const at10 = after(10), at30 = after(30);
     const want10 = { mystery: 'Mystery chest!', nearmiss: 'Jackpot spin!' }[id] || 'none';
     if (id !== 'bite') assert(at10 === want10, `${id} alone at 10 taps shows "${at10}", expected "${want10}"`);
-    if (!['bite', 'mystery', 'nearmiss'].includes(id)) assert(at30 === (id === 'endless' ? 'Next round in…' : 'The end.'), `${id} alone at 30 taps shows "${at30}"`);
+    if (!['bite', 'mystery', 'nearmiss'].includes(id)) assert(at30 === ({ endless: 'Next round in…', energy: 'Out of energy!' }[id] || 'The end.'), `${id} alone at 30 taps shows "${at30}"`);
     if (id === 'bite') assert(after(6) === 'Level 1 complete.', `bite alone at 6 taps shows "${after(6)}"`);
     if (id === 'mystery' || id === 'nearmiss') { // rewards come at random moments, not every round
       resetGame(1 + Math.floor(Math.random() * 3));
@@ -137,6 +137,17 @@
     verify(model, `random step ${k}: ${op} ${id}`);
     if (++checks % 200 === 0) { document.title = `checking… ${checks}`; await new Promise((r) => setTimeout(r)); }
   }
+
+  // 3. Pushback: for every tester, "everything in" makes them quit, yet some recipe still reaches E.
+  const was = S.persona;
+  for (const k of Object.keys(PERSONAS)) {
+    S.persona = k;
+    S.added = new Set(ids); assert(simulate().quit, `${k}: all tricks in, but ${k} did not quit`);
+    const winnable = recipes.some((r) => { S.added = new Set(r); const s = simulate(); return !s.quit && gradeOf(s.kpi.min)[0] === 'E'; });
+    assert(winnable, `${k}: no recipe reaches E without ${k} quitting`);
+    checks++;
+  }
+  S.persona = was; setRecipe(model);
 
   const ok = !fails.length && !errors.length;
   document.title = ok ? `CHECK PASS (${checks} checks)` : `CHECK FAIL (${fails.length} failures, ${errors.length} errors)`;

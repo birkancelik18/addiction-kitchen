@@ -4,25 +4,26 @@ const pick = (a) => a[Math.floor(Math.random() * a.length)];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // ---------- DATA ----------
-// fx = [min/day, opens/day, k€/month, sleep, mood, wallet, friends]  (last four = damage to the tester)
+// annoy = how obvious and pushy the trick feels to the user (too much in total and they quit).
+// fx = [min/day, opens/day, € a month the tester pays, sleep, mood, wallet, friends]  (last four = damage to the tester)
 const ING = [
-  { id: 'juice', icon: 'sparkles', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', stage: 'action', does: 'Colours, sound and sparkles on every tap', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
+  { id: 'juice', annoy: 0, icon: 'sparkles', name: 'Sugar Rush', term: 'Juicy feedback', cat: 'mind', stage: 'action', does: 'Colours, sound and sparkles on every tap', power: 6, fx: [5, 1, 0, 2, 4, 0, 1],
     fact: 'Big reactions to tiny wins = fake achievement.', antidote: 'Mute it. Try greyscale.' },
-  { id: 'bite', icon: 'clock', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels of 6 taps with a progress bar', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
+  { id: 'bite', annoy: 0, icon: 'clock', name: 'Snack Size', term: 'Micro-rewards', cat: 'time', stage: 'action', does: 'Levels of 6 taps with a progress bar', power: 8, fx: [10, 3, 0, 5, 3, 0, 3],
     fact: 'Tiny tasks → a reward every few seconds.', antidote: 'Pick your number of rounds first.' },
-  { id: 'mystery', icon: 'gift', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A mystery chest, at random moments', power: 18, fx: [12, 3, 2, 4, 8, 4, 2],
+  { id: 'mystery', annoy: 1, icon: 'gift', name: 'Mystery Box', term: 'Variable reward', cat: 'mind', stage: 'reward', does: 'A mystery chest, at random moments', power: 18, fx: [12, 3, 10, 4, 8, 4, 2],
     fact: 'Unpredictable rewards spike dopamine the most.', antidote: 'Would you buy it if you saw inside?' },
-  { id: 'nearmiss', icon: 'target', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', stage: 'reward', does: 'A spin at random moments that almost wins', power: 12, fx: [8, 2, 3, 3, 8, 6, 0],
+  { id: 'nearmiss', annoy: 1, icon: 'target', name: 'Almost Jackpot', term: 'Near miss', cat: 'mind', stage: 'reward', does: 'A spin at random moments that almost wins', power: 12, fx: [8, 2, 15, 3, 8, 6, 0],
     fact: 'Almost winning feels like winning → try again.', antidote: 'Almost = lost. Odds never change.' },
-  { id: 'streak', icon: 'fire', name: 'Daily Streak', term: 'Playing by appointment', cat: 'time', stage: 'invest', does: 'A streak you must not break', power: 11, fx: [6, 4, 0, 9, 5, 0, 3],
+  { id: 'streak', annoy: 2, icon: 'fire', name: 'Daily Streak', term: 'Playing by appointment', cat: 'time', stage: 'invest', does: 'A streak you must not break', power: 11, fx: [6, 4, 0, 9, 5, 0, 3],
     fact: 'Fear of losing beats the joy of winning.', antidote: 'Break a streak on purpose.' },
-  { id: 'notif', icon: 'bell-ring', name: 'Ping!', term: 'External trigger', cat: 'time', stage: 'trigger', does: 'Push messages pull you back', power: 10, fx: [8, 9, 0, 11, 5, 0, 4],
+  { id: 'notif', annoy: 2, icon: 'bell-ring', name: 'Ping!', term: 'External trigger', cat: 'time', stage: 'trigger', does: 'Push messages pull you back', power: 10, fx: [8, 9, 0, 11, 5, 0, 4],
     fact: 'The app decides when you come back.', antidote: 'Only humans may notify you.' },
-  { id: 'social', icon: 'users', name: 'Last Seen', term: 'Social pressure (FOMO)', cat: 'social', stage: 'trigger', does: 'Rivals and "last seen" on screen', power: 12, fx: [10, 5, 1, 5, 12, 2, 9],
+  { id: 'social', annoy: 2, icon: 'users', name: 'Last Seen', term: 'Social pressure (FOMO)', cat: 'social', stage: 'trigger', does: 'Rivals and "last seen" on screen', power: 12, fx: [10, 5, 3, 5, 12, 2, 9],
     fact: 'Friends online, you falling behind = FOMO.', antidote: 'Hide your "last seen".' },
-  { id: 'endless', icon: 'infinity', name: 'Bottomless Bowl', term: 'No stopping cues', cat: 'time', stage: 'action', does: 'The game never ends', power: 14, fx: [20, 1, 0, 15, 6, 0, 9],
+  { id: 'endless', annoy: 1, icon: 'infinity', name: 'Bottomless Bowl', term: 'No stopping cues', cat: 'time', stage: 'action', does: 'The game never ends', power: 14, fx: [20, 1, 0, 15, 6, 0, 9],
     fact: 'No stopping cue → no moment to stop.', antidote: 'Set your own timer.' },
-  { id: 'energy', icon: 'zap', name: 'Pay to Skip', term: 'Energy wall', cat: 'money', stage: 'invest', does: 'Energy runs out: wait, or pay €0.99', power: 9, fx: [6, 4, 9, 3, 6, 18, 0],
+  { id: 'energy', annoy: 3, icon: 'zap', name: 'Pay to Skip', term: 'Energy wall', cat: 'money', stage: 'invest', does: 'Energy runs out: wait, or pay €0.99', power: 9, fx: [6, 4, 30, 3, 6, 18, 0],
     fact: 'Create frustration, then sell the cure.', antidote: '€0.99/day = €361/year.' },
 ];
 // Nir Eyal's Hook model: a habit forms when all four stages form a loop. One ingredient per stage.
@@ -50,12 +51,15 @@ function hookScoreHtml(min, big) {
 }
 
 const PERSONAS = {
-  leo:  { name: 'Leo',  age: 9,  tag: 'Mum\'s tablet', sens: { juice: 1.6, mystery: 1.5, energy: 1.4, nearmiss: 1.2, social: 0.6, notif: 0.8 } },
-  mia:  { name: 'Mia',  age: 14, tag: 'Always online', sens: { social: 1.7, streak: 1.6, endless: 1.5, notif: 1.3, juice: 0.9 } },
-  sam:  { name: 'Sam',  age: 30, tag: 'Has a credit card', sens: { energy: 1.6, nearmiss: 1.4, endless: 1.2, notif: 1.2, juice: 0.7, social: 0.8 } },
-  rosa: { name: 'Rosa', age: 67, tag: 'Lives alone', sens: { notif: 1.6, nearmiss: 1.5, mystery: 1.4, social: 1.3, streak: 0.8 } },
+  leo:  { name: 'Leo',  age: 9,  tag: 'Mum\'s tablet', pays: 'Mum\'s card', patience: 6, budget: 30, quits: 'Leo got sick of the nagging and deleted it.', caught: 'Mum saw the card bill and deleted the app.', sens: { juice: 1.6, mystery: 1.5, energy: 1.4, nearmiss: 1.2, social: 0.6, notif: 0.8 } },
+  mia:  { name: 'Mia',  age: 14, tag: 'Always online', pays: 'pocket money', patience: 7, budget: 25, quits: 'Mia muted everything, then deleted it.', caught: 'Mia\'s pocket money ran out, so she quit.', sens: { social: 1.7, streak: 1.6, endless: 1.5, notif: 1.3, juice: 0.9 } },
+  sam:  { name: 'Sam',  age: 30, tag: 'Has a credit card', pays: 'credit card', patience: 7, budget: 70, quits: 'Sam got fed up and uninstalled it.', caught: 'Sam checked his bank statement and cancelled.', sens: { energy: 1.6, nearmiss: 1.4, endless: 1.2, notif: 1.2, juice: 0.7, social: 0.8 } },
+  rosa: { name: 'Rosa', age: 67, tag: 'Lives alone', pays: 'pension', patience: 6, budget: 40, quits: 'Rosa\'s daughter saw the pings and turned them off.', caught: 'Rosa\'s daughter saw the bank statement and stopped it.', sens: { notif: 1.6, nearmiss: 1.5, mystery: 1.4, social: 1.3, streak: 0.8 } },
 };
 
+// The boss sells to many testers like this one.
+const PLAYERS = 100000;
+const fmtEuro = (v) => '€' + (v >= 1e6 ? (v / 1e6).toFixed(1) + 'M' : v >= 1e3 ? Math.round(v / 1e3) + 'k' : v.toFixed(2));
 const fmtTime = (m) => { m = Math.round(m); return m >= 60 ? `${Math.floor(m / 60)}h ${String(m % 60).padStart(2, '0')}m` : `${m}m`; };
 const BARS = [['sleep'], ['mood'], ['wallet'], ['friends']];
 const BADGES = [
@@ -72,7 +76,7 @@ const BOSS_NO = ['Taking it OUT?!', 'Flat is dead.', 'Designer or doctor?'];
 
 // ---------- STATE ----------
 const S = { persona: null, added: new Set(), badges: new Set(), sim: null };
-const G = { untilReward: 1 + Math.floor(Math.random() * 3), total: 0, coins: 0, level: 1, prog: 0, energy: 3, busy: false, taste: false, timeUp: false, warned: false,
+const G = { untilReward: 1 + Math.floor(Math.random() * 3), total: 0, coins: 0, level: 1, prog: 0, energy: 2, refillAt: 0, gap: 3, busy: false, taste: false, timeUp: false, warned: false,
   stats: { taps: 0, levels: 0, boxes: 0, near: 0, spent: 0, extra: 0, notifTaps: 0, overSec: 0, replays: 0 } };
 const has = (id) => S.added.has(id);
 
@@ -99,12 +103,16 @@ function simulate() {
   for (const i of ING) {
     if (!has(i.id)) continue;
     const m = (p.sens[i.id] || 1) * boost * weight[i.id], [min, opens, rev, ...dmg] = i.fx;
-    kpi.min += min * m * 3; kpi.opens += opens * m; kpi.rev += rev * m * 1000;
+    kpi.min += min * m * 3; kpi.opens += opens * m; kpi.rev += rev * m;
     BARS.forEach(([k], n) => { life[k] = clamp(life[k] - dmg[n] * m * 1.5, 0, 100); });
   }
+  // Pushback: a recipe that is too pushy, or costs more than the payer will notice, loses the tester.
+  const annoy = ING.reduce((s, i) => s + (has(i.id) ? i.annoy : 0), 0);
+  const cost = kpi.rev, quit = annoy > p.patience ? p.quits : cost > p.budget ? p.caught : null;
+  if (quit) { kpi.min = 0; kpi.opens = 0; kpi.rev = 0; for (const k in life) life[k] = 100; }
   kpi.min += 24; kpi.opens += 2;
   const health = Math.round(BARS.reduce((s, [k]) => s + life[k], 0) / BARS.length);
-  return { kpi, life, health, loop };
+  return { kpi, life, health, loop, annoy, cost, quit };
 }
 
 // ---------- STATIC ICONS ----------
@@ -126,6 +134,8 @@ for (const [key, p] of Object.entries(PERSONAS)) {
   $('#personas').appendChild(b);
 }
 $('#start').onclick = () => { setupKitchen(); show('kitchen'); };
+const STUDY = new URLSearchParams(location.search).has('study'); // playtest mode: quiz before and after
+
 
 // ---------- KITCHEN ----------
 function setupKitchen() {
@@ -133,14 +143,14 @@ function setupKitchen() {
   const p = PERSONAS[S.persona];
   $('#pantry').innerHTML = STAGES.map((st) => `<div class="stage-row st-${st.id}"><div class="stage-lbl"><span>${icon(st.icon)} ${st.name}</span><small>${st.hint}</small></div><div class="stage-cards">${
     ING.filter((i) => i.stage === st.id).map((i) =>
-      `<div class="ing" data-id="${i.id}" title="${i.does.replaceAll('"', '&quot;')}"><span class="ie">${icon(i.icon)}</span><span class="in">${i.name}</span><span class="it">${i.term}</span></div>`).join('')}</div></div>`).join('');
+      `<div class="ing" data-id="${i.id}" title="${i.does.replaceAll('"', '&quot;')}"><span class="ie">${icon(i.icon)}</span><span class="in">${i.name}</span><span class="it">${i.term}</span>${i.annoy ? `<span class="ia" title="How pushy it feels: ${i.annoy}/3">${'!'.repeat(i.annoy)}</span>` : ''}</div>`).join('')}</div></div>`).join('');
   document.querySelectorAll('.ing').forEach(makeDraggable);
   $('#stage').appendChild($('#phone-tpl').content.cloneNode(true));
   fillIcons($('#phone'));
   $('#bubble').onclick = tap;
   $('#serve').onclick = startTaste;
   $('#pot-items').onclick = (e) => { const item = e.target.closest('.slot-item'); if (item) toggle(item.dataset.id); };
-  say(`Get ${p.name} to an E! One trick per stage.`);
+  say(`Get ${p.name} to an E! But push too hard and ${p.name} quits.`);
   refresh(false);
   renderGame();
 }
@@ -169,7 +179,7 @@ function makeDraggable(el) {
   el.onpointermove = (e) => {
     if (drag?.id !== id) return;
     if (!drag.ghost && Math.hypot(e.clientX - drag.sx, e.clientY - drag.sy) > 6) {
-      drag.ghost = document.createElement('div'); drag.ghost.className = 'ghost';
+      drag.ghost = document.createElement('div'); drag.ghost.className = 'drag-ghost';
       drag.ghost.innerHTML = icon(ING.find((i) => i.id === id).icon);
       document.body.appendChild(drag.ghost);
     }
@@ -201,7 +211,8 @@ function toggle(id) {
     showFact(i);
     refresh(true, before);
     if (S.sim.loop && !before.loop) say(`Loop closed! Every trick ×${LOOP_BONUS}`);
-    if (gradeOf(S.sim.kpi.min)[0] === 'E') say(`An E! ${PERSONAS[S.persona].name} is hooked. Serve it!`);
+    if (S.sim.quit) say(before.quit ? 'Still gone! Take something OUT.' : 'They QUIT?! Too pushy, take something out!');
+    else if (gradeOf(S.sim.kpi.min)[0] === 'E') say(`An E! ${PERSONAS[S.persona].name} is hooked. Serve it!`);
     if (id === 'notif') setTimeout(notify, 500);
     if (id === 'juice') burst(14);
     beep(660, 0.12); beep(990, 0.12, 'triangle', 0.08);
@@ -225,7 +236,11 @@ function refresh(hurt, before) {
   $('#brain').innerHTML = brainSvg(r);
   $('#brain').setAttribute('aria-label', `${PERSONAS[S.persona].name}'s brain: ${Math.round(r * 100)}% rotten, ${fmtTime(kpi.min)} a day in your game`);
   const prev = $('#hook-score').dataset.g, [g, , , word] = gradeOf(kpi.min);
-  $('#hook-score').innerHTML = hookScoreHtml(kpi.min, true) + `<div class="gword"><b>${word}</b><small>${fmtTime(kpi.min)} a day${S.sim.loop ? ' · loop ×' + LOOP_BONUS : ''} · boss wants <b>E</b></small></div>`;
+  $('#hook-score').innerHTML = hookScoreHtml(kpi.min, true) + `<div class="gword"><b>${S.sim.quit ? 'They quit!' : word}</b><small>${fmtTime(kpi.min)} a day${kpi.rev ? ` · €${Math.round(kpi.rev)} a month` : ''}${S.sim.loop ? ' · loop ×' + LOOP_BONUS : ''} · boss wants <b>E</b></small></div>`;
+  const p = PERSONAS[S.persona], meter = (label, v, max, txt) =>
+    `<div class="meter"><small>${label}<b>${txt}</b></small><div class="bar"><i style="width:${Math.min(100, 100 * v / max)}%;background:${color(100 - 100 * v / max)}"></i></div></div>`;
+  $('#limits').innerHTML = meter(`${p.name}'s patience`, S.sim.annoy, p.patience, `${S.sim.annoy}/${p.patience}`)
+    + meter(`Spend limit (${p.pays})`, S.sim.cost, p.budget, `€${Math.round(S.sim.cost)}/€${p.budget}`) + (S.sim.quit ? `<div class="quit">${S.sim.quit}</div>` : '');
   $('#serve').classList.toggle('glow', g === 'E');
   $('#hook-score').dataset.g = g;
   if (prev && prev !== g) restart($('#hook-score'), 'pop');
@@ -344,6 +359,11 @@ function brainSvg(r, cls = '') {
 // The plain game is just a button that ends after GAME_LEN taps: no score, no levels, no bar.
 // Each ingredient adds exactly one thing (see its "does" line); nothing else changes.
 const GAME_LEN = 30;
+// Pay to Skip: each round costs one bolt. Two bolts = two rounds, so the wall comes before the plain game ends.
+const ENERGY_MAX = 2, REFILL_SEC = 12, REFILL_COINS = 20;
+// Daily Streak: today's streak needs this many rounds; quitting earlier loses it.
+const STREAK_GOAL = 3, STREAK_DAYS = 6;
+const streakKept = () => G.stats.levels >= STREAK_GOAL;
 const target = () => (has('bite') ? 6 : 10); // taps per round (rounds are only visible as levels with Snack Size)
 const hasCounter = () => has('mystery') || has('nearmiss'); // coins only exist as chest/spin prizes
 const hudShown = () => hasCounter() || has('energy');
@@ -356,10 +376,17 @@ function renderGame() {
   $('#g-coins').classList.toggle('hidden', !hasCounter());
   $('#phone .hud').classList.toggle('hidden', !hudShown());
   $('#bubble').innerHTML = has('juice') ? '' : 'tap';
-  $('#g-energy').innerHTML = has('energy') ? icon('zap').repeat(G.energy) + icon('zap', 'dim').repeat(3 - G.energy) : '';
+  $('#g-energy').innerHTML = has('energy') ? icon('zap').repeat(G.energy) + icon('zap', 'dim').repeat(ENERGY_MAX - G.energy) + (G.stats.spent ? ` <small class="paid">${fmtEuro(G.stats.spent)} paid</small>` : '') : '';
   $('#g-streak').classList.toggle('hidden', !has('streak'));
+  if (has('streak')) {
+    const left = STREAK_GOAL - G.stats.levels;
+    $('#g-streak').innerHTML = left > 0
+      ? `${icon('fire')} Day ${STREAK_DAYS} streak: play ${left} more round${left > 1 ? 's' : ''} today or lose it!`
+      : `${icon('fire')} Day ${STREAK_DAYS + 1} streak! Come back tomorrow`;
+  }
   $('#g-social').classList.toggle('hidden', !has('social'));
-  if (has('social') && !$('#g-social').textContent) socialLine();
+  // Last Seen: Sara is always a few taps ahead of you, however much you play.
+  if (has('social')) $('#g-social').innerHTML = `<span>${icon('trophy')} Sara ${G.stats.taps + G.gap} · You ${G.stats.taps}</span><small>${G.seen || 'Sara: online now'}</small>`;
   $('#g-levelrow').classList.toggle('hidden', !has('bite'));
   $('#g-level').textContent = 'Level ' + G.level;
   $('#g-prog').style.width = (100 * G.prog / target()) + '%';
@@ -382,6 +409,7 @@ function levelDone() {
   G.busy = true; G.level++; G.prog = 0; G.stats.levels++;
   if (G.timeUp) G.stats.extra++;
   if (has('energy')) G.energy = Math.max(0, G.energy - 1);
+  renderGame(); // bolts and streak count update as the round ends
   if (has('juice') && has('bite')) { burst(30); shake(); fanfare(); }
   const next = () => { G.busy = false; closeModal(); renderGame(); if (G.taste && G.timeUp) timeUpModal(); };
   // Variable-ratio schedule: the next chest/spin comes after a random 1-4 rounds, never on a fixed beat.
@@ -428,16 +456,16 @@ function chest(done) {
     let res, msg, reward;
     if (r < 0.05) { res = ['gem', 'gem', 'gem']; msg = 'JACKPOT!!! +50 coins'; reward = () => { G.coins += 50; }; }
     else if (r < 0.3) { const s = pick(['apple', 'star', 'heart']); res = [s, s, s]; msg = 'Nice! +15 coins'; reward = () => { G.coins += 15; }; }
-    else if (has('nearmiss')) { res = ['gem', 'gem', pick(['apple', 'star', 'heart'])]; msg = 'SO CLOSE!!!'; reward = () => { G.coins += 1; }; G.stats.near++; }
+    else if (has('nearmiss')) { res = ['gem', 'gem', pick(['apple', 'star', 'heart'])]; msg = 'SO CLOSE!!! +1 coin'; reward = () => { G.coins += 1; }; G.stats.near++; }
     else { res = mixed(); msg = 'Nothing. +1 coin'; reward = () => { G.coins += 1; }; }
-    modal('<h3>Opening…</h3><div class="reels"><span></span><span></span><span></span></div><p id="rmsg">&nbsp;</p>');
+    modal(`<h3>${spin ? 'Spinning…' : 'Opening…'}</h3><div class="reels"><span></span><span></span><span></span></div><p id="rmsg">&nbsp;</p>`);
     const spans = [...document.querySelectorAll('.reels span')];
-    const spin = setInterval(() => spans.forEach((s) => { if (!s.classList.contains('stop')) s.innerHTML = icon(pick(SYMS)); }), 70);
+    const roll = setInterval(() => spans.forEach((s) => { if (!s.classList.contains('stop')) s.innerHTML = icon(pick(SYMS)); }), 70);
     res.forEach((sym, n) => setTimeout(() => {
       spans[n].innerHTML = icon(sym); spans[n].classList.add('stop');
       if (has('juice')) beep(500 + n * 150, 0.1);
       if (n === 2) {
-        clearInterval(spin); reward(); renderGame();
+        clearInterval(roll); reward(); renderGame();
         $('#rmsg').innerHTML = `<b>${msg}</b>`;
         if (has('juice') && r < 0.3) { burst(30); fanfare(); }
         if (has('juice') && msg.startsWith('SO')) shake();
@@ -451,35 +479,47 @@ function chest(done) {
 }
 function mixed() { const s = [...SYMS].sort(() => Math.random() - 0.5); return s[0] === 'gem' && s[1] === 'gem' ? s.slice(1, 4) : s.slice(0, 3); }
 
+// The energy wall: wait out a real countdown (the modal closes itself when a bolt comes back), or pay to skip it.
+const refillIn = () => Math.max(0, Math.ceil((G.refillAt - Date.now()) / 1000));
 function outOfEnergy() {
-  const btns = [];
-  btns.push({ label: 'Refill NOW €0.99', cls: 'glow', fn: () => { G.stats.spent += 0.99; G.energy = 3; closeModal(); renderGame(); if (has('juice')) fanfare(); } });
-  btns.push({ label: 'Wait', cls: 'tiny', fn: closeModal });
-  modal(`<h3>${icon('zap')} Out of energy!</h3><p>Refill in <b>0:12</b>…</p>`, btns);
+  if (!G.refillAt) G.refillAt = Date.now() + REFILL_SEC * 1000;
+  const refill = (how) => { how(); G.energy = ENERGY_MAX; G.refillAt = 0; closeModal(); renderGame(); if (has('juice')) fanfare(); };
+  const btns = [{ label: `Skip the wait €0.99 · ${PERSONAS[S.persona].pays}`, cls: 'glow', fn: () => refill(() => { G.stats.spent += 0.99; }) }];
+  // Coins (won in chests/spins) are the free way out, but never quite enough.
+  if (hasCounter()) btns.push({ label: `Refill for ${REFILL_COINS} coins (you have ${G.coins})`, disabled: G.coins < REFILL_COINS, fn: () => refill(() => { G.coins -= REFILL_COINS; }) });
+  modal(`<h3>${icon('zap')} Out of energy!</h3><p>Next bolt in <b id="refill">0:${String(refillIn()).padStart(2, '0')}</b>…</p>`, btns);
 }
 
-// Background loops: energy refill, social ticker, notifications
-setInterval(() => { if (has('energy') && G.energy < 3) { G.energy++; renderGame(); } }, 12000);
-setInterval(socialLine, 3500);
-function socialLine() {
-  if (!$('#g-social') || !has('social')) return;
-  const lines = ['Luca: last seen 1m ago', 'Sara passed your score!', '3 friends playing now', 'Sara is online', 'Luca: "bet you can\'t beat me"'];
-  $('#g-social').innerHTML = `<span>${icon('users')} ${pick(lines)}</span>`;
-}
+// Background loops: energy refill, rival chatter, notifications
+setInterval(() => {
+  if (!has('energy') || G.energy >= ENERGY_MAX) { G.refillAt = 0; if ($('#refill')) closeModal(); return; }
+  if (!G.refillAt) G.refillAt = Date.now() + REFILL_SEC * 1000;
+  if (Date.now() >= G.refillAt) { G.energy++; G.refillAt = G.energy < ENERGY_MAX ? Date.now() + REFILL_SEC * 1000 : 0; renderGame(); if ($('#refill')) closeModal(); }
+  else if ($('#refill')) $('#refill').textContent = '0:' + String(refillIn()).padStart(2, '0');
+}, 250);
+setInterval(() => {
+  G.gap = 1 + Math.floor(Math.random() * 5);
+  G.seen = pick(['Sara: online now', 'Luca: last seen 1m ago', '3 friends playing now', 'Luca: "bet you can\'t beat me"']);
+  if (has('social')) renderGame();
+}, 3500);
 setInterval(() => { if (has('notif')) notify(); }, 9000);
 
 function notify() {
   if (!$('#g-toasts')) return;
   // Only mention what is really in this game.
   const msgs = [['bell', 'We miss you! Come back'], ['bell', 'You haven\'t played in a while']];
-  if (has('mystery') || has('nearmiss')) msgs.push(['gift', 'Free spin ready!']);
-  if (has('energy')) msgs.push(['zap', 'Energy full! Come back!']);
-  if (has('streak')) msgs.push(['fire', 'Streak in danger!']);
+  if (hasCounter()) msgs.push(['gift', 'Free spin ready!']);
+  if (has('energy') && G.energy === ENERGY_MAX) msgs.push(['zap', 'Energy full! Come back!']);
+  if (has('streak') && !streakKept()) msgs.push(['fire', 'Streak in danger!']);
   if (has('social')) msgs.push(['trophy', 'Sara beat your score!']);
   const t = document.createElement('div'); t.className = 'toast';
   const [ic, text] = pick(msgs);
   t.innerHTML = `<span>${icon(ic)} ${text}</span><b>Open</b>`;
-  t.onclick = () => { G.stats.notifTaps++; G.coins += 3; renderGame(); t.remove(); if (has('juice')) beep(880, 0.08); };
+  t.onclick = () => {
+    G.stats.notifTaps++; t.remove(); if (has('juice')) beep(880, 0.08);
+    // The ping keeps its promise: a free spin really opens one.
+    if (ic === 'gift' && !G.busy && $('#g-modal').classList.contains('hidden')) { G.busy = true; chest(() => { G.busy = false; closeModal(); renderGame(); }); }
+  };
   $('#g-toasts').appendChild(t);
   if (has('juice')) beep(1200, 0.05);
   setTimeout(() => t.remove(), 4000);
@@ -489,10 +529,10 @@ function notify() {
 function modal(html, btns = []) {
   const m = $('#g-modal');
   m.innerHTML = `<div class="box">${html}<div class="btns"></div></div>`;
-  btns.forEach(({ label, fn, cls }) => {
+  btns.forEach(({ label, fn, cls, disabled }) => {
     const b = document.createElement('button');
     b.className = cls === 'tiny' ? 'tiny' : 'btn ' + (cls || '');
-    b.textContent = label; b.onclick = fn;
+    b.textContent = label; b.onclick = fn; b.disabled = !!disabled;
     m.querySelector('.btns').appendChild(b);
   });
   if (!btns.length) m.querySelector('.btns').remove();
@@ -546,7 +586,7 @@ const TASTE_SEC = 60;
 function startTaste() {
   say(S.added.size ? 'Taste time!' : 'An EMPTY pot?!');
   if (S.added.size <= 2) S.badges.add('clean');
-  Object.assign(G, { untilReward: 1 + Math.floor(Math.random() * 3), total: 0, coins: 0, level: 1, prog: 0, energy: 3, busy: false, taste: true, timeUp: false, warned: false });
+  Object.assign(G, { untilReward: 1 + Math.floor(Math.random() * 3), total: 0, coins: 0, level: 1, prog: 0, energy: ENERGY_MAX, refillAt: 0, busy: false, taste: true, timeUp: false, warned: false });
   for (const k in G.stats) G.stats[k] = 0;
   closeModal();
   $('#taste-stage').appendChild($('#phone'));
@@ -563,7 +603,7 @@ function tick() {
   if (left > 0) {
     $('#timebar').style.width = (100 * left / TASTE_SEC) + '%';
     $('#timetext').textContent = Math.ceil(left) + 's';
-    if (has('streak') && left < 20 && !G.warned) { G.warned = true; toastMsg(`${icon('fire')} Streak expires soon!`); }
+    if (has('streak') && !streakKept() && left < 20 && !G.warned) { G.warned = true; toastMsg(`${icon('fire')} Streak expires soon!`); }
     return;
   }
   if (!G.timeUp) {
@@ -581,19 +621,23 @@ function toastMsg(txt) {
 
 function timeUpModal() {
   const hooks = [];
-  if (has('streak')) hooks.push(`${icon('fire')} Keep your streak!`);
-  if (has('social')) hooks.push(`${icon('trophy')} Sara is just ahead of you…`);
+  if (has('streak') && !streakKept()) hooks.push(`${icon('fire')} ${STREAK_GOAL - G.stats.levels} more round${STREAK_GOAL - G.stats.levels > 1 ? 's' : ''} to keep your streak!`);
+  if (has('social')) hooks.push(`${icon('trophy')} Sara is only ${G.gap} taps ahead…`);
   if (has('mystery') || has('nearmiss')) hooks.push(`${icon('gem')} Next spin = jackpot?`);
   const pushy = hooks.length > 0 || has('endless');
   modal(`<h3>${icon('clock')} Time's up!</h3>${hooks.map((h) => `<p>${h}</p>`).join('')}`,
     pushy
-      ? [{ label: 'ONE more round', cls: 'glow', fn: closeModal }, { label: 'I\'m done', cls: 'tiny', fn: finish }]
-      : [{ label: 'I\'m done', cls: 'mint', fn: finish }, { label: 'One more', cls: 'ghost', fn: closeModal }]);
+      ? [{ label: 'ONE more round', cls: 'glow', fn: closeModal }, { label: 'I\'m done', cls: 'tiny', fn: () => finish() }]
+      : [{ label: 'I\'m done', cls: 'mint', fn: () => finish() }, { label: 'One more', cls: 'ghost', fn: closeModal }]);
 }
 
-$('#finish').onclick = finish;
+$('#finish').onclick = () => finish();
 
-function finish() {
+function finish(force) {
+  if (has('streak') && !streakKept() && !force) {
+    return modal(`<h3>${icon('fire')} Leave now?</h3><p>Your ${STREAK_DAYS}-day streak will be gone.<br>Just ${STREAK_GOAL - G.stats.levels} more round${STREAK_GOAL - G.stats.levels > 1 ? 's' : ''}!</p>`,
+      [{ label: 'Keep my streak', cls: 'glow', fn: () => { closeModal(); G.busy = false; } }, { label: 'Lose it', cls: 'tiny', fn: () => finish(true) }]);
+  }
   clearInterval(tTimer);
   G.taste = false;
   G.stats.overSec = G.timeUp ? Math.round((Date.now() - timeUpAt) / 1000) : 0;
@@ -609,12 +653,20 @@ function renderLabel() {
   const chef = g === 'E' ? 'Profit Chef' : 'CD'.includes(g) ? 'Conflicted Chef' : 'Ethical Chef';
 
   const got = [];
-  if (st.overSec > 0) got.push(['clock', `+${st.overSec}s`, 'after time was up']);
+  if (st.overSec > 0) got.push(['clock', `+${st.overSec}s`, 'played after time was up']);
   if (st.boxes > 0) got.push([has('mystery') ? 'gift' : 'target', st.boxes, has('mystery') ? 'chests you chose to open' : 'spins you chose']);
   if (st.boxes > 0 && st.near > 0) got.push(['target', st.near, 'near misses kept you opening']);
   if (st.spent > 0) got.push(['coins', '€' + st.spent.toFixed(2), 'spent']);
+  if (has('streak') && st.levels >= STREAK_GOAL) got.push(['fire', `Day ${STREAK_DAYS + 1}`, 'you kept the streak']);
   if (st.notifTaps > 0) got.push(['bell-ring', st.notifTaps, 'pings tapped']);
-  const hooked = got.length > 0;
+  // Honest verdict: only real evidence counts as hooked. Opening a free chest or tapping a ping in a
+  // 60-second test is curiosity, not a habit; playing on past the limit or paying is.
+  const proof = [];
+  if (st.overSec >= 10) proof.push(`you kept playing ${st.overSec}s after time was up`);
+  if (st.spent > 0) proof.push(`you paid €${st.spent.toFixed(2)} to keep going`);
+  const hooked = proof.length > 0;
+  const why = hooked ? `Because ${proof.join(' and ')}.`
+    : added.length ? `You knew the tricks and had only 60 seconds. ${p.name} gets them every day, for months.` : '';
 
   const allBadges = [...BADGES, { id: 'clean', icon: 'heart', name: 'Clean kitchen' }, { id: 'hooked', icon: 'anchor', name: 'Hooked by your own game' }];
   if (hooked) S.badges.add('hooked');
@@ -624,36 +676,120 @@ function renderLabel() {
   $('#label-content').innerHTML = `
     <div class="verdict-card">
       <div class="grade-big" style="background:${gc}">${g}</div>
-      <b class="grade-word">${word}</b>
+      <b class="grade-word">${S.sim.quit ? 'They quit' : word}</b>
+      ${S.sim.quit ? `<div class="quit">${S.sim.quit}</div>` : ''}
       ${hookScoreHtml(kpi.min, true)}
       <div class="warns">${cats.length ? cats.map(([, c]) => `<div class="warn"><span>${icon(c.icon)}</span>${c.label}</div>`).join('') : `<div class="warn ok"><span>${icon('check')}</span>No hooks</div>`}</div>
-      <div class="facts two">
+      <div class="facts">
         <div><b>${fmtTime(kpi.min)}</b><small>a day in your game</small></div>
         <div><b>${Math.round(kpi.opens)}×</b><small>phone checks</small></div>
+        <div><b>€${Math.round(kpi.rev)}</b><small>a month from ${p.name}'s ${p.pays}</small></div>
       </div>
     </div>
     <div class="reveal">
       <div class="duel">
-        <div class="side"><div class="big">${face('boss', 'smug')}</div><b class="rev">€${Math.round(kpi.rev / 1000)}k</b><small>Boss's profit</small></div>
+        <div class="side"><div class="big">${face('boss', 'smug')}</div><b class="rev">${fmtEuro(kpi.rev * PLAYERS)}</b><small>Boss's profit a month<br>from ${PLAYERS.toLocaleString('en')} ${p.name}s</small></div>
         <div class="vs">VS</div>
         <div class="side"><div class="big">${brainSvg(rotOf(kpi.min), 'small')}</div><b class="rev">${icon('phone')} ${fmtTime(kpi.min)}</b><small>a day in ${p.name}'s life</small></div>
       </div>
       <span class="chef">${chef}</span>
-      <h2 class="got-title">${hooked ? 'It worked on <u>you</u> too' : added.length ? 'You walked away' : 'Nothing to hook you'}</h2>
+      <h2 class="got-title">${hooked ? 'It worked on <u>you</u> too' : added.length ? `You walked away. Would ${p.name}?` : 'Nothing to hook you'}</h2>
+      ${why ? `<p class="why">${why}</p>` : ''}
       <div class="stats">
-        ${(hooked ? got : [['pointer', st.taps, 'taps'], ['refresh', st.replays, 'times you played again']]).map(([e, n, l]) => `<div class="stat"><span>${icon(e)}</span><b>${n}</b><small>${l}</small></div>`).join('')}
+        ${(got.length ? got : [['pointer', st.taps, 'taps'], ['refresh', st.replays, 'times you played again']]).map(([e, n, l]) => `<div class="stat"><span>${icon(e)}</span><b>${n}</b><small>${l}</small></div>`).join('')}
       </div>
+      <h3>Talk about it</h3>
+      <ol class="debrief">
+        <li>Which trick nearly got you? What did it feel like in the moment?</li>
+        <li>Who pays for your recipe, and who profits? ${p.name}'s ${p.pays} vs. the boss's ${fmtEuro(kpi.rev * PLAYERS)} a month.</li>
+        <li>Imagine ${p.name}'s week with this game. What changes at school, at night, with friends?</li>
+        <li>Name an app on your phone that uses one of today's tricks. Which trick?</li>
+        <li>Where is the line between a game that's fun and one that's built to hook you?</li>
+      </ol>
       <h3>Badges</h3>
       <div class="badge-row">${allBadges.map((b) => `<span class="bdg ${S.badges.has(b.id) ? '' : 'locked'}" title="${b.name}">${icon(b.icon)}<small>${b.name}</small></span>`).join('')}</div>
       ${added.length ? `<h3>Antidotes</h3><div class="antis">${added.map((i) => `<div class="anti"><span class="st-${i.stage}">${icon(i.icon)}</span>${i.antidote}</div>`).join('')}</div>` : ''}
-      <p><button class="btn mint big" id="to-calm">Disconnect →</button></p>
+      <p><button class="btn mint big" id="to-spot">Spot them in real apps →</button></p>
     </div>`;
-  $('#to-calm').onclick = () => {
-    show('calm');
-    let inhale = true;
-    setInterval(() => { inhale = !inhale; $('#breath-text').textContent = inhale ? 'Breathe in…' : 'Breathe out…'; }, 4000);
-  };
+  $('#to-spot').onclick = () => { startSpot(); show('spot'); };
 }
+
+// ---------- SPOT THE TRICK (transfer to real apps) ----------
+// Made-up app screens, each built on one trick from the pantry. Then a checklist for the player's own phone.
+const SPOT = [
+  { id: 'notif', app: 'PetPal', lines: ['9:41', `bell|PetPal: Biscuit misses you! 3 surprises are waiting`] },
+  { id: 'streak', app: 'LingoLoop', lines: [`fire|212-day streak!`, 'Practise now or lose it in 3h 12m'] },
+  { id: 'energy', app: 'Gem Garden', lines: [`zap|Out of lives!`, 'Next life in 29:59', '[Refill now €1.99]'] },
+  { id: 'mystery', app: 'Hero Arena', lines: [`gift|Mega Crate`, '1 of 120 items inside · could be legendary!', '[Open 3 for €4.99]'] },
+  { id: 'endless', app: 'ClipStream', lines: ['Video ended', `play|Next video in 5…`] },
+  { id: 'social', app: 'Chatterly', lines: [`users|Emma saw your story 2 min ago`, 'Emma is online · 4 friends are active'] },
+  { id: 'nearmiss', app: 'Lucky Spin', lines: [`apple|apple|star`, 'SO CLOSE! Spin again?'] },
+];
+let spotN = 0, spotRight = 0;
+function startSpot() { spotN = 0; spotRight = 0; spotQuestion(); }
+function spotQuestion() {
+  if (spotN >= SPOT.length) return spotChecklist();
+  const q = SPOT[spotN], right = ING.find((i) => i.id === q.id);
+  const options = [right, ...ING.filter((i) => i.id !== q.id).sort(() => Math.random() - 0.5).slice(0, 2)].sort(() => Math.random() - 0.5);
+  const line = (l) => l.startsWith('[') ? `<span class="fake-btn">${l.slice(1, -1)}</span>`
+    : `<p>${l.split('|').map((part) => part in PX ? icon(part) : part).join(' ')}</p>`;
+  $('#spot-box').innerHTML = `<small class="spot-n">${spotN + 1} / ${SPOT.length} · Which trick is this?</small>
+    <div class="fake-app"><b>${q.app}</b>${q.lines.map(line).join('')}</div>
+    <div class="spot-opts">${options.map((i) => `<button class="btn ghost" data-id="${i.id}">${icon(i.icon)} ${i.name} <small>${i.term}</small></button>`).join('')}</div>
+    <div id="spot-fb"></div>`;
+  document.querySelectorAll('.spot-opts button').forEach((b) => { b.onclick = () => {
+    const ok = b.dataset.id === q.id; if (ok) spotRight++;
+    document.querySelectorAll('.spot-opts button').forEach((x) => { x.disabled = true; x.classList.toggle('right', x.dataset.id === q.id); });
+    if (!ok) b.classList.add('wrong');
+    $('#spot-fb').innerHTML = `<p><b>${ok ? 'Yes!' : `Not quite, it's ${right.name}`}</b> ${right.fact}<br>${icon('check')} ${right.antidote}</p><button class="btn" id="spot-next">Next →</button>`;
+    $('#spot-next').onclick = () => { spotN++; spotQuestion(); };
+  }; });
+}
+function spotChecklist() {
+  $('#spot-box').innerHTML = `<h2>${spotRight} / ${SPOT.length} spotted</h2>
+    <p>Now the real test. Open the three apps you use most and tick every trick you find.</p>
+    <div class="checklist">${ING.map((i) => `<label><input type="checkbox"> ${icon(i.icon)} <b>${i.name}</b> <small>${i.does}</small></label>`).join('')}</div>
+    <p><button class="btn mint big" id="to-calm">${STUDY ? 'Last quiz →' : 'Disconnect →'}</button></p>`;
+  $('#to-calm').onclick = () => STUDY ? quiz('After playing', (after) => studyResult(after)) : calm();
+}
+function calm() {
+  show('calm');
+  let inhale = true;
+  setInterval(() => { inhale = !inhale; $('#breath-text').textContent = inhale ? 'Breathe in…' : 'Breathe out…'; }, 4000);
+}
+
+// ---------- PLAYTEST QUIZ (index.html?study) ----------
+// The same five questions before and after, to see whether the game taught anything.
+const QUIZ = [
+  ['An app sends "Your pet misses you!". Who decided you should open it right now?', ['The app', 'You', 'Your friends']],
+  ['Why do mystery boxes keep people opening more than a fixed prize does?', ['Not knowing what you get keeps you trying', 'They are cheaper', 'The prizes are always better']],
+  ['"Out of energy: wait 30 min or pay €0.99." What is this really?', ['Frustration made on purpose, then sold as the cure', 'A break to protect your health', 'A bug the game forgot to fix']],
+  ['You spin and get 🍒 🍒 🍋. What is true?', ['Nearly winning is still losing; the odds did not change', 'You are close, so the next spin will probably win', 'The game is about to pay out']],
+  ['Which is the best defence against a daily streak?', ['Break it on purpose once', 'Never miss a day', 'Buy a streak freeze']],
+];
+let STUDY_PRE = null;
+function quiz(title, done) {
+  let n = 0, score = 0;
+  show('quiz');
+  const ask = () => {
+    if (n >= QUIZ.length) return done(score);
+    const [q, opts] = QUIZ[n];
+    $('#quiz-box').innerHTML = `<small class="spot-n">${title} · ${n + 1} / ${QUIZ.length}</small><h2>${q}</h2>
+      <div class="spot-opts">${opts.map((o, k) => [o, k]).sort(() => Math.random() - 0.5).map(([o, k]) => `<button class="btn ghost" data-k="${k}">${o}</button>`).join('')}</div>`;
+    document.querySelectorAll('#quiz-box button').forEach((b) => { b.onclick = () => { if (b.dataset.k === '0') score++; n++; ask(); }; });
+  };
+  ask(); // no feedback here: the quiz measures, the game teaches
+}
+function studyResult(after) {
+  const line = `tester=${S.persona} recipe=${[...S.added].join('+') || 'none'} grade=${gradeOf(S.sim.kpi.min)[0]} quit=${!!S.sim.quit} before=${STUDY_PRE}/${QUIZ.length} after=${after}/${QUIZ.length} spot=${spotRight}/${SPOT.length} paid=${G.stats.spent.toFixed(2)} overtime=${G.stats.overSec}s`;
+  $('#quiz-box').innerHTML = `<h2>Before ${STUDY_PRE} / ${QUIZ.length} → after ${after} / ${QUIZ.length}</h2>
+    <p>Copy this line into the playtest sheet:</p><textarea readonly class="study-line">${line}</textarea>
+    <p><button class="btn mint big" id="to-calm2">Disconnect →</button></p>`;
+  $('.study-line').select();
+  $('#to-calm2').onclick = calm;
+}
+
+if (STUDY) quiz('Before you play', (score) => { STUDY_PRE = score; show('intro'); });
 
 // Developer check: open index.html?check to run the exhaustive pantry/pot test.
 if (location.search === '?check') { const s = document.createElement('script'); s.src = 'check.js'; document.body.appendChild(s); }
