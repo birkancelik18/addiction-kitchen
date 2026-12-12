@@ -420,3 +420,12 @@ h4 { color: var(--muted); text-transform: uppercase; font-size: .75rem; letter-s
 .breath-text span { grid-area: 1 / 1; animation: breathword 8s step-end infinite; }
 .breath-text span + span { animation-delay: -4s; }
 @keyframes breathword { 0% { opacity: 1; } 50% { opacity: 0; } }
+.boss-line { margin: 14px 0 0; font-size: .9rem; }
+.boss-line .px { font-size: 1.4rem; }
+.hooked .chips { margin-top: 8px; }
+.hooked .chip { background: #fff; }
+.more { margin: 6px 0 14px; }
+.more summary { cursor: pointer; font-weight: 700; }
+.more .debrief { margin-top: 10px; }
+.reveal .got-title { margin-top: 0; }
+.reveal .why { margin: 0 0 12px; }

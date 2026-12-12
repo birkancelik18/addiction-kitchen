@@ -36,13 +36,6 @@ const STAGES = [
   { id: 'invest', icon: 'lock', name: 'Investment', hint: 'hard to leave' },
 ];
 const LOOP_BONUS = 1.5;
-// Families from Zagal et al.'s dark game design patterns (time, money, social) plus the later "psychological" group.
-const CATS = {
-  time:   { icon: 'clock', label: 'Steals time' },
-  money:  { icon: 'coins', label: 'Costs money' },
-  social: { icon: 'users', label: 'Social pressure' },
-  mind:   { icon: 'eye', label: 'Mind tricks' },
-};
 // Nutri-Score-style grade: one letter and one colour beat a detailed table for quick understanding.
 // The grade measures the effect: minutes per day the game takes from THIS tester. The boss wants an E.
 const GRADES = [['A', 50, '#038141', 'Healthy'], ['B', 80, '#85bb2f', 'Mild'], ['C', 120, '#fecb02', 'Sticky'], ['D', 164, '#ee8100', 'Addictive'], ['E', Infinity, '#e63e11', 'Very addictive']];
@@ -120,6 +113,7 @@ function simulate() {
   }
   // Pushback: a recipe that is too pushy, or costs more than the payer will notice, loses the tester.
   const annoy = ING.reduce((s, i) => s + (has(i.id) ? i.annoy : 0), 0);
+  life.wallet = clamp(100 - 100 * kpi.rev / p.budget, 0, 100);
   const cost = kpi.rev, quit = annoy > p.patience ? p.quits : cost > p.budget ? p.caught : null;
   if (quit) { kpi.min = 0; kpi.opens = 0; kpi.rev = 0; for (const k in life) life[k] = 100; }
   kpi.min += 16; kpi.opens += 2;
@@ -679,15 +673,6 @@ function renderLabel() {
   const p = PERSONAS[S.persona], st = G.stats, { kpi, life } = S.sim;
   const added = ING.filter((i) => has(i.id));
   const [g, , gc, word] = gradeOf(kpi.min);
-  const chef = g === 'E' ? 'Profit Chef' : 'CD'.includes(g) ? 'Conflicted Chef' : 'Ethical Chef';
-
-  const got = [];
-  if (st.overSec > 0) got.push(['clock', `+${st.overSec}s`, 'played after time was up']);
-  if (st.boxes > 0) got.push([has('mystery') ? 'gift' : 'target', st.boxes, has('mystery') ? 'chests you chose to open' : 'spins you chose']);
-  if (st.boxes > 0 && st.near > 0) got.push(['target', st.near, 'near misses kept you opening']);
-  if (st.spent > 0) got.push(['coins', '€' + st.spent.toFixed(2), 'spent']);
-  if (has('streak') && st.levels >= STREAK_GOAL) got.push(['fire', `Day ${STREAK_DAYS + 1}`, 'you kept the streak']);
-  if (st.notifTaps > 0) got.push(['bell-ring', st.notifTaps, 'pings tapped']);
   // Honest verdict: only real evidence counts as hooked. Opening a free chest or tapping a ping in a
   // 60-second test is curiosity, not a habit; playing on past the limit or paying is.
   const proof = [];
@@ -696,63 +681,48 @@ function renderLabel() {
   const hooked = proof.length > 0;
   const why = hooked ? `Because ${proof.join(' and ')}.`
     : added.length ? `You knew the tricks and had only 60 seconds. ${p.name} gets them every day, for months.` : '';
-
-  const allBadges = [...BADGES, { id: 'clean', icon: 'heart', name: 'Clean kitchen' }, { id: 'hooked', icon: 'anchor', name: 'Hooked by your own game' }];
   if (hooked) S.badges.add('hooked');
+  const earned = [...BADGES, { id: 'clean', icon: 'heart', name: 'Clean kitchen' }, { id: 'hooked', icon: 'anchor', name: 'Hooked by your own game' }].filter((b) => S.badges.has(b.id));
 
   // The mirror: the kitchen is built from the same tricks as the pantry, and it was used on the player.
   const used = [
-    ['juice', 'Confetti, splashes and sounds every time you added a trick'],
-    ['bite', 'Every trick was a tiny win, and the A–E meter moved each time'],
-    K.pops && ['mystery', `${K.pops} surprise badge${K.pops > 1 ? 's' : ''} popped up when you did not expect ${K.pops > 1 ? 'them' : 'it'}`],
-    ['social', `The boss cheered you ${K.cheers} time${K.cheers === 1 ? '' : 's'}${K.jeers ? ` and mocked you ${K.jeers} time${K.jeers > 1 ? 's' : ''} for taking a trick out` : ''}`],
-  ].filter(Boolean).map(([id, t]) => { const i = ING.find((x) => x.id === id); return `<div class="anti"><span class="st-${i.stage}">${icon(i.icon)}</span><div><b>${i.name}</b><br>${t}</div></div>`; }).join('');
-  const mirror = K.tweaks ? `<div class="hooked"><h3>The kitchen played you too</h3>
-    <p>You changed the recipe <b>${K.tweaks} time${K.tweaks > 1 ? 's' : ''}</b> in <b>${Math.floor(K.sec / 60)}:${String(K.sec % 60).padStart(2, '0')}</b>, chasing an E for a cartoon boss. We cooked with your own pantry:</p>
-    <div class="antis">${used}</div></div>` : '';
+    ['juice', 'confetti and sounds'], ['bite', 'tiny wins'],
+    K.pops && ['mystery', `${K.pops} surprise badge${K.pops > 1 ? 's' : ''}`],
+    ['social', `boss cheered ${K.cheers}×${K.jeers ? `, mocked ${K.jeers}×` : ''}`],
+  ].filter(Boolean).map(([id, t]) => `<span class="chip">${icon(ING.find((x) => x.id === id).icon)} ${t}</span>`).join('');
+  const mirror = K.tweaks ? `<div class="hooked"><b>The kitchen played you too.</b> ${K.tweaks} recipe change${K.tweaks > 1 ? 's' : ''} in ${Math.floor(K.sec / 60)}:${String(K.sec % 60).padStart(2, '0')}, for a cartoon boss.
+    <div class="chips">${used}</div></div>` : '';
 
-  const cats = Object.entries(CATS).filter(([c]) => added.some((i) => i.cat === c));
-
+  // Short by default: verdict, the tester's day, the mirror, what to do. The classroom questions open on demand.
   $('#label-content').innerHTML = `
     <div class="verdict-card">
       <div class="grade-big" style="background:${gc}">${g}</div>
       <b class="grade-word">${S.sim.quit ? 'They quit' : word}</b>
       ${S.sim.quit ? `<div class="quit">${S.sim.quit}</div>` : ''}
-      ${hookScoreHtml(kpi.min, true)}
-      <div class="warns">${cats.length ? cats.map(([, c]) => `<div class="warn"><span>${icon(c.icon)}</span>${c.label}</div>`).join('') : `<div class="warn ok"><span>${icon('check')}</span>No hooks</div>`}</div>
       <div class="facts">
-        <div><b>${fmtTime(kpi.min)}</b><small>a day in your game</small></div>
+        <div><b>${fmtTime(kpi.min)}</b><small>a day</small></div>
         <div><b>${Math.round(kpi.opens)}×</b><small>phone checks</small></div>
-        <div><b>€${Math.round(kpi.rev)}</b><small>a month from ${p.name}'s ${p.pays}</small></div>
+        <div><b>€${Math.round(kpi.rev)}</b><small>a month, ${p.pays}</small></div>
       </div>
+      <p class="boss-line">${face('boss', 'smug')} Boss earns <b>${fmtEuro(kpi.rev * PLAYERS)}</b> a month from ${PLAYERS.toLocaleString('en')} ${p.name}s</p>
     </div>
     <div class="reveal">
-      <div class="duel">
-        <div class="side"><div class="big">${face('boss', 'smug')}</div><b class="rev">${fmtEuro(kpi.rev * PLAYERS)}</b><small>Boss's profit a month<br>from ${PLAYERS.toLocaleString('en')} ${p.name}s</small></div>
-        <div class="vs">VS</div>
-        <div class="side"><div class="big">${brainSvg(rotOf(kpi.min), 'small')}</div><b class="rev">${icon('phone')} ${fmtTime(kpi.min)}</b><small>a day in ${p.name}'s life</small></div>
-      </div>
-      ${dayHtml(life, p)}
-      <span class="chef">${chef}</span>
       <h2 class="got-title">${hooked ? 'It worked on <u>you</u> too' : added.length ? `You walked away. Would ${p.name}?` : 'Nothing to hook you'}</h2>
       ${why ? `<p class="why">${why}</p>` : ''}
-      <div class="stats">
-        ${(got.length ? got : [['pointer', st.taps, 'taps'], ['refresh', st.replays, 'times you played again']]).map(([e, n, l]) => `<div class="stat"><span>${icon(e)}</span><b>${n}</b><small>${l}</small></div>`).join('')}
-      </div>
+      ${dayHtml(life, p)}
       ${mirror}
-      <h3>Talk about it</h3>
-      <ol class="debrief">
-        <li>Which trick nearly got you? What did it feel like in the moment?</li>
-        <li>Who pays for your recipe, and who profits? ${p.name}'s ${p.pays} vs. the boss's ${fmtEuro(kpi.rev * PLAYERS)} a month.</li>
-        <li>Imagine ${p.name}'s week with this game. What changes at school, at night, with friends?</li>
-        <li>Name an app on your phone that uses one of today's tricks. Which trick?</li>
-        <li>Where is the line between a game that's fun and one that's built to hook you?</li>
-      </ol>
-      <h3>Badges</h3>
-      <div class="badge-row">${allBadges.map((b) => `<span class="bdg ${S.badges.has(b.id) ? '' : 'locked'}" title="${b.name}">${icon(b.icon)}<small>${b.name}</small></span>`).join('')}</div>
       ${added.length ? `<h3>Antidotes</h3><div class="antis">${added.map((i) => `<div class="anti"><span class="st-${i.stage}">${icon(i.icon)}</span>${i.antidote}</div>`).join('')}</div>` : ''}
       <p><button class="btn mint big" id="to-spot">Spot them in real apps →</button></p>
-      <p class="small">Times and money are rough estimates to compare recipes, not measurements.</p>
+      <details class="more"><summary>Talk about it (5 questions)</summary>
+        <ol class="debrief">
+          <li>Which trick nearly got you? What did it feel like in the moment?</li>
+          <li>Who pays for your recipe, and who profits?</li>
+          <li>Imagine ${p.name}'s week with this game. What changes by day, at night, with friends?</li>
+          <li>Name an app on your phone that uses one of today's tricks. Which trick?</li>
+          <li>Where is the line between a game that's fun and one that's built to hook you?</li>
+        </ol></details>
+      ${earned.length ? `<div class="badge-row">${earned.map((b) => `<span class="bdg" title="${b.name}">${icon(b.icon)}<small>${b.name}</small></span>`).join('')}</div>` : ''}
+      <p class="small">Times and money are rough estimates, not measurements.</p>
     </div>`;
   $('#to-spot').onclick = () => { startSpot(); show('spot'); };
 }
